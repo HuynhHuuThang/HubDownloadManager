@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Only the audio's second representation is protected: still DRM. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT10S">
+  <Period>
+    <AdaptationSet mimeType="video/mp4">
+      <SegmentTemplate timescale="1" duration="5" media="v-$Number$.m4s" initialization="v-init.mp4"/>
+      <Representation id="v" bandwidth="2000000" width="1280" height="720"/>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4">
+      <SegmentTemplate timescale="1" duration="5" media="$RepresentationID$-$Number$.m4s" initialization="$RepresentationID$-init.mp4"/>
+      <Representation id="a1" bandwidth="64000"/>
+      <Representation id="a2" bandwidth="128000">
+        <ContentProtection schemeIdUri="urn:uuid:9a04f079-9840-4286-ab92-e65be0885f95"/>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

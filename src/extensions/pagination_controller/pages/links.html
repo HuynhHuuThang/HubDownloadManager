@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagination Controller: links</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="links.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg>Pagination Controller</div>
+  <nav aria-label="Pages">
+    <a class="nav-link" href="run.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Run</a>
+    <a class="nav-link" href="links.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="icons.svg#links"/></svg>Links</a>
+    <a class="nav-link" href="log.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#log"/></svg>Log</a>
+  </nav>
+</header>
+
+<h1 class="sr-only">Links</h1>
+<div class="page layout">
+  <nav class="card" aria-label="Harvests">
+    <h2>Harvests</h2>
+    <ul id="harvests"></ul>
+    <div id="noHarvest" class="hint" hidden>No harvest yet. On the <a href="run.html">Run</a> page, choose
+      <b>Scan links</b> and press <b>Scan</b>: the links it finds come here.</div>
+    <div id="size" class="hint"></div>
+  </nav>
+
+  <main id="harvestView" class="card" hidden>
+    <h2 id="title"></h2>
+    <div id="source" class="hint"></div>
+    <div id="summary"></div>
+    <div class="toolbar">
+      <div class="tools">
+        <input type="search" id="filter" aria-label="Filter" placeholder="Filter: part of the address, like /post/"
+          spellcheck="false">
+        <span id="matchLine" class="hint"></span>
+      </div>
+      <div class="tools">
+        <button id="selectToggle" title="Every link the filter shows, on every page, drawn or not. Click again to unselect them.">Select all</button>
+        <span id="selectedLine" class="pill">None selected</span>
+        <button id="selectNone" class="link">clear selection</button>
+        <span class="spacer"></span>
+        <button id="deleteSelected" class="danger" disabled>Delete selected</button>
+        <button id="startLinks" class="primary" disabled
+          title="Opens the selected links one by one under the Run page's rules, and sends each to the receiver (HubDownload)">Start selected</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+    <div class="groupbar">
+      <button id="openAll" class="link">Open every page</button>
+      <button id="closeAll" class="link">Close every page</button>
+      <span class="spacer"></span>
+      <button id="clearHarvest" class="link danger">Clear this harvest…</button>
+    </div>
+    <div id="groups"></div>
+    <div id="noLinks" class="hint" hidden>No links kept yet.</div>
+  </main>
+</div>
+
+<script type="module" src="links.js"></script>
+</body>
+</html>

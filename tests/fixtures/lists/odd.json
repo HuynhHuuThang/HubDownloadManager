@@ -1,0 +1,25 @@
+{
+  "format": "hubdownload.list",
+  "version": 1,
+  "includesCredentials": false,
+  "defaults": {
+    "folder": "base/./sub",
+    "headers": { "referer": "https://example.com/", "bad name": "x", "Range": "bytes=0-" }
+  },
+  "items": [
+    { "url": "  https://example.com/a.mp4  ", "page": "ftp://example.com/page", "fileName": "con.mp4" },
+    { "url": "https://example.com/b.mp4", "fileName": "trailing dots... ", "folder": "x<y>/z|w" },
+    { "url": "https://example.com/c.mp4", "fileName": "." },
+    { "url": "https://example.com/d.mp4", "folder": "a/../b" },
+    { "url": "https://example.com/e.mp4", "folder": "/abs" },
+    { "url": "https://example.com/f.mp4", "headers": { "Authorization": "Bearer t", "accept-encoding": "gzip", "X-Ok": "1", "X-Cr": "a\rb", "X:Colon": "1" } },
+    { "url": "https://example.com/g.mp4", "cookies": [ { "name": "", "value": "v" }, { "name": "a b", "value": "x;y" }, { "name": "ok", "value": "fine" } ] },
+    { "url": "https://example.com/h.mp4", "size": -5, "expect": { "size": -1, "sha256": "NOT-HEX" } },
+    { "url": "https://example.com/i.mp4", "expect": { "sha256": " 9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08 " } },
+    { "url": "https://example.com/a.mp4" },
+    { "url": "" },
+    { "url": "example.com/rel.mp4" },
+    { "url": "https:///nohost.mp4" },
+    { "url": "data:video/mp4;base64,AAAA" }
+  ]
+}

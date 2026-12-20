@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SegmentList: an init range and two segment ranges in one file, then a segment in its own file. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT30S">
+  <Period>
+    <AdaptationSet mimeType="video/mp4">
+      <Representation id="v" bandwidth="2000000" width="1280" height="720">
+        <BaseURL>video.mp4</BaseURL>
+        <SegmentList timescale="1" duration="10">
+          <Initialization range="0-799"/>
+          <SegmentURL mediaRange="800-50799"/>
+          <SegmentURL mediaRange="50800-100799"/>
+          <SegmentURL media="extra.m4s"/>
+        </SegmentList>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

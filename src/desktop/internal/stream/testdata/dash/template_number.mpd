@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SegmentTemplate with $Number$: 21.5 s in 4 s video segments and 2 s audio segments.
+     Video: 1080p twice (5 Mbit/s wins), 720p with more bandwidth but fewer pixels, and a 2160p
+     trick-play set that a player must ignore. Audio: two sets, 128 kbit/s wins. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT0H0M21.5S" minBufferTime="PT2S" profiles="urn:mpeg:dash:profile:isoff-live:2011">
+  <BaseURL>media/</BaseURL>
+  <Period id="p0">
+    <AdaptationSet contentType="video" mimeType="video/mp4" segmentAlignment="true">
+      <SegmentTemplate timescale="1000" duration="4000" startNumber="5" media="video/$RepresentationID$/seg-$Number%04d$.m4s" initialization="video/$RepresentationID$/init.mp4"/>
+      <Representation id="v360" codecs="avc1.4d401e" bandwidth="800000" width="640" height="360"/>
+      <Representation id="v1080a" codecs="avc1.640028" bandwidth="4500000" width="1920" height="1080"/>
+      <Representation id="v1080b" codecs="avc1.640028" bandwidth="5000000" width="1920" height="1080"/>
+      <Representation id="v720" codecs="avc1.64001f" bandwidth="6000000" width="1280" height="720"/>
+    </AdaptationSet>
+    <AdaptationSet contentType="video" mimeType="video/mp4">
+      <EssentialProperty schemeIdUri="http://dashif.org/guidelines/trickmode" value="1"/>
+      <SegmentTemplate timescale="1000" duration="4000" media="trick/$Number$.m4s" initialization="trick/init.mp4"/>
+      <Representation id="trick" codecs="avc1.640033" bandwidth="9000000" width="3840" height="2160"/>
+    </AdaptationSet>
+    <AdaptationSet contentType="audio" mimeType="audio/mp4" lang="en">
+      <SegmentTemplate timescale="48000" duration="96000" media="audio/$Bandwidth$/$Number$.m4s" initialization="audio/$Bandwidth$/init.mp4"/>
+      <Representation id="a64" codecs="mp4a.40.5" bandwidth="64000"/>
+      <Representation id="a128" codecs="mp4a.40.2" bandwidth="128000"/>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4" lang="fr">
+      <SegmentTemplate timescale="48000" duration="96000" media="audio-fr/$Number$.m4s" initialization="audio-fr/init.mp4"/>
+      <Representation id="a96" codecs="mp4a.40.2" bandwidth="96000"/>
+    </AdaptationSet>
+    <AdaptationSet contentType="text" mimeType="application/mp4" lang="en">
+      <SegmentTemplate timescale="1000" duration="4000" media="subs/$Number$.m4s" initialization="subs/init.mp4"/>
+      <Representation id="subs" codecs="wvtt" bandwidth="1000"/>
+    </AdaptationSet>
+  </Period>
+</MPD>

@@ -1,0 +1,18 @@
+{
+  "format": "hubdownload.list",
+  "version": 1,
+  "includesCredentials": false,
+  "defaults": {
+    "folder": "demo-t38"
+  },
+  "items": [
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=701",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "slow-one.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    }
+  ]
+}

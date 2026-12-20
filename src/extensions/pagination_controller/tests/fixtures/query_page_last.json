@@ -1,0 +1,18 @@
+{
+  "about": "?page=n after another query parameter; the pager shows 2-5 and a Last link to page 48",
+  "scan": {
+    "url": "https://shop.example.com/list?sort=new",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://shop.example.com/item/3301", "text": "Blue mug", "inPager": false },
+      { "href": "https://shop.example.com/list?sort=new&page=2", "text": "2", "inPager": true },
+      { "href": "https://shop.example.com/list?sort=new&page=3", "text": "3", "inPager": true },
+      { "href": "https://shop.example.com/list?sort=new&page=4", "text": "4", "inPager": true },
+      { "href": "https://shop.example.com/list?sort=new&page=5", "text": "5", "inPager": true },
+      { "href": "https://shop.example.com/list?sort=new&page=48", "text": "»»", "label": "Last page", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://shop.example.com/list?sort=new&page={n}", "base": 1, "step": 1, "from": 1, "to": 48,
+              "page1Url": "https://shop.example.com/list?sort=new", "source": "pager" }
+}

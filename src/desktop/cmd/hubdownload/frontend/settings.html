@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubDownload · Settings</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="settings.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="settings.js"></script>
+</head>
+<body data-page="settings">
+  <div class="shell">
+    <nav id="sidebar" class="panel sidebar" aria-label="Views and pages"></nav>
+    <main class="panel scroll settings-page">
+      <h1>Settings</h1>
+      <div id="message" class="message" role="status" hidden></div>
+
+      <!-- The engine's download defaults (spec contract 3). Moved here from the Chrome extension's Settings page. -->
+      <section class="card" aria-labelledby="defaults-title">
+        <h2 id="defaults-title">Download defaults</h2>
+        <p class="muted intro">The defaults every new batch starts from. A batch can change them for itself in the
+          Download dialog. The engine checks every value.</p>
+        <form id="form" class="fields" novalidate>
+          <div id="fields"></div>
+          <div class="save">
+            <button id="save" class="primary" type="submit" disabled>Save</button>
+            <button id="undo" type="button" disabled>Undo changes</button>
+            <span id="saved" class="muted" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- Spec contract 15.5: the Pagination Controller, a separate extension, tells HubDownload when a page is ready.
+           Kept in the engine (pages.json); the extension's receiver reads it through the relay on every message. -->
+      <section class="card pages" aria-labelledby="pages-title">
+        <h2 id="pages-title">Pagination Controller</h2>
+        <p class="muted intro">The Pagination Controller is a separate Chrome extension. It opens a site's listing pages
+          one by one and, for each loaded page, tells HubDownload <b>go</b>. HubDownload then queues that page's media as
+          one batch with the default settings and answers <b>done</b>. HubDownload only answers the controllers listed
+          here.</p>
+        <form id="pages-form" class="fields" novalidate>
+          <div class="row">
+            <span class="label">HubDownload's extension ID</span>
+            <div>
+              <div id="own-ids"></div>
+              <div class="hint">Paste it into the Pagination Controller's <b>Receiver ID</b>.</div>
+            </div>
+          </div>
+          <div class="row">
+            <label for="allowed">Allowed controllers</label>
+            <div>
+              <textarea id="allowed" rows="3" spellcheck="false" autocomplete="off"></textarea>
+              <div class="hint">One extension ID per line: the Pagination Controller's, from <code>chrome://extensions</code>.
+                Empty: HubDownload answers no controller.</div>
+              <div class="field-error" id="allowed-error" hidden></div>
+            </div>
+          </div>
+          <div class="row">
+            <label for="wait">Wait after a page loads, s</label>
+            <div>
+              <input type="text" id="wait" inputmode="numeric" autocomplete="off">
+              <div class="hint">0 to 60. Gives the page's player time to start before HubDownload collects its media.</div>
+              <div class="field-error" id="wait-error" hidden></div>
+            </div>
+          </div>
+          <div class="save">
+            <button id="pages-save" class="primary" type="submit" disabled>Save</button>
+            <button id="pages-undo" type="button" disabled>Undo changes</button>
+            <span id="pages-saved" class="muted" role="status"></span>
+          </div>
+        </form>
+        <div class="activity-head">
+          <h3>Recent activity</h3>
+          <button id="activity-clear" type="button" class="small" disabled>Clear</button>
+        </div>
+        <p class="muted hint" id="activity-empty">Nothing yet. Each message from a controller, and each answer, shows here.</p>
+        <div class="activity-box">
+          <table id="activity" class="activity" hidden>
+            <thead><tr><th>Time</th><th>Way</th><th>Controller</th><th>Message</th><th>Answer</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="about-title">
+        <h2 id="about-title">Where things are</h2>
+        <dl class="facts">
+          <dt>Data folder</dt>
+          <dd><code id="data-dir">…</code> (<code>%HUBDL_DIR%</code> when that is set). Settings, the review log and the
+            batches are kept here.</dd>
+          <dt>The API token</dt>
+          <dd>In <code>api.json</code> in the data folder. Only your Windows user can read it. Neither this window nor
+            the Chrome extension sees it: the window asks through the app, and Chrome through the relay.</dd>
+        </dl>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <span class="state"><span id="status-dot" class="dot"></span><span id="status-text" role="status">Looking for the engine…</span></span>
+    <span id="status-activity" class="now"></span>
+    <span id="status-limit" class="limit"></span>
+    <span class="spacer"></span>
+    <span id="chrome" class="chrome" hidden></span>
+    <span id="about" class="about"></span>
+  </footer>
+</body>
+</html>

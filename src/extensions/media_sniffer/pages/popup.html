@@ -1,0 +1,65 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root { --bg: #ffffff; --fg: #1f2328; --muted: #656d76; --line: #d0d7de; --accent: #0969da; --bad: #cf222e; --good: #1a7f37; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #1e1f22; --fg: #e6e6e6; --muted: #9aa0a6; --line: #3a3d42; --accent: #58a6ff; --bad: #ff7b72; --good: #3fb950; }
+    }
+    body { width: 380px; margin: 0; padding: 12px; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, sans-serif; }
+    header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    h1 { font-size: 14px; margin: 0; }
+    .links { display: flex; gap: 10px; }
+    .links button { border: 0; padding: 0; background: none; color: var(--accent); font-size: 12px; white-space: nowrap; }
+    .links button:hover:not(:disabled) { text-decoration: underline; }
+    .links button:disabled { color: var(--muted); }
+    .empty { color: var(--muted); }
+    .item { border-top: 1px solid var(--line); padding: 8px 0; }
+    .name { font-weight: 600; word-break: break-all; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .tag { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+    .note { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+    .engine { font-size: 12px; color: var(--muted); margin-bottom: 8px; word-break: break-word; }
+    .engine.bad { color: var(--bad); }
+    .engine.good { color: var(--good); }
+    .start { margin: -4px 0 8px; }
+    .actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    button { font: inherit; font-size: 12px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { color: var(--muted); cursor: default; }
+    .result { font-size: 12px; word-break: break-word; }
+    .result.good { color: var(--good); }
+    .result.bad { color: var(--bad); }
+    .bar { display: flex; align-items: center; gap: 8px; padding: 6px 0 8px; border-top: 1px solid var(--line); }
+    .bar label { display: flex; align-items: center; gap: 4px; font-weight: 600; cursor: pointer; }
+    .bar .meta { flex: 1; }
+    .rec { color: var(--bad); }
+    #scanResult { margin: -4px 0 8px; }
+    .linkish { border: 0; padding: 0; background: none; color: var(--bad); font-size: 12px; text-decoration: underline; cursor: pointer; }
+    #recapture { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px 8px; margin-bottom: 8px; }
+    #recapture .hint { color: var(--muted); font-size: 12px; margin: 4px 0; }
+    #recapture .item:first-of-type { border-top: 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Media on this tab</h1>
+    <!-- They open the HubDownload app's pages (T39), starting the app when it isn't running. -->
+    <span class="links"><button type="button" data-page="review" title="Opens in the HubDownload app">Review log</button><button type="button" data-page="downloads" title="Opens in the HubDownload app">All downloads</button><button type="button" data-page="settings" title="Opens in the HubDownload app">Settings</button></span>
+  </header>
+  <div id="engine" class="engine"></div>
+  <!-- While the engine isn't running (after the tray's Exit): start HubDownload in the tray, with its engine (T39). -->
+  <div id="startRow" class="actions start" hidden><button type="button" id="startApp">Start HubDownload</button><span class="meta">in the tray, with its engine</span></div>
+  <div class="bar">
+    <label><input type="checkbox" id="rec"> Log mode</label>
+    <span id="logSummary" class="meta"></span>
+    <button id="scan">Scan page</button>
+  </div>
+  <div id="scanResult" class="result"></div>
+  <div id="recapture" hidden></div>
+  <div id="list"><p class="empty">Nothing detected yet. Play a video, then reopen this popup.</p></div>
+  <!-- MV3 forbids inline scripts, so the logic lives in its own file. -->
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

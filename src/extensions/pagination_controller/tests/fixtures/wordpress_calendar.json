@@ -1,0 +1,23 @@
+{
+  "about": "A calendar widget's day links (/2025/11/05/ shown as '5') outnumber the pager's links: the pager still wins",
+  "scan": {
+    "url": "https://diary.example.com/",
+    "relNext": "https://diary.example.com/page/2/",
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://diary.example.com/2025/11/01/", "text": "1", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/02/", "text": "2", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/03/", "text": "3", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/05/", "text": "5", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/08/", "text": "8", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/13/", "text": "13", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/21/", "text": "21", "inPager": false },
+      { "href": "https://diary.example.com/2025/11/30/", "text": "30", "inPager": false },
+      { "href": "https://diary.example.com/page/2/", "text": "2", "inPager": true },
+      { "href": "https://diary.example.com/page/3/", "text": "3", "inPager": true },
+      { "href": "https://diary.example.com/page/50/", "text": "50", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://diary.example.com/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 50,
+              "page1Url": "https://diary.example.com/", "source": "pager" }
+}

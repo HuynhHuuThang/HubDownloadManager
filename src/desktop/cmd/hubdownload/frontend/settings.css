@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The Settings page: the download defaults and the Pagination Controller, moved here from the Chrome extension. */
+
+.settings-page > * { max-width: 780px; }
+.settings-page .message { margin: 10px 0 0; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+
+.card { padding: 18px 0 8px; }
+.card h2 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+.card h3 { font-size: 13px; font-weight: 600; }
+.card .intro { margin: 0 0 10px; }
+
+.fields .row {
+  display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 6px 16px; align-items: start;
+  padding: 8px 0; border-top: 1px solid var(--line);
+}
+.fields label, .fields .label { font-size: 13px; padding-top: 5px; }
+.fields .hint { margin: 2px 0 0; font-size: 12px; }
+.fields .hint.good { color: var(--ok); }
+.fields .field-error { color: var(--bad); font-size: 12px; margin-top: 2px; white-space: pre-line; }
+.fields input[type="text"], .fields select, .fields textarea {
+  min-height: 28px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 13px;
+  width: 100%; max-width: 400px;
+}
+.fields textarea { font: 12.5px ui-monospace, Consolas, monospace; resize: vertical; }
+.fields input[type="checkbox"] { margin-top: 8px; }
+.fields .invalid { border-color: var(--bad) !important; }
+.fields .save { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.fields .save span { font-size: 13px; }
+
+.own-id { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.own-id code { user-select: all; }
+
+.activity-head { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.pages > .hint { margin-top: 6px; }
+.activity-box { overflow-x: auto; margin-top: 6px; }
+.activity { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.activity th { text-align: left; color: var(--muted); font-weight: normal; font-size: 12px; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.activity td { padding: 4px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.activity td.time { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+.activity td.who { font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+.activity td.bad { color: var(--bad); }
+
+.facts { margin: 4px 0 0; font-size: 13px; }
+.facts dt { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.facts dt:first-child { margin-top: 0; }
+.facts dd { margin: 2px 0 0; }
+
+@media (max-width: 640px) { .fields .row { grid-template-columns: 1fr; } }

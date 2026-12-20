@@ -1,0 +1,19 @@
+# The Chrome extensions
+
+Every extension in this repository, by what it is for. Load one in Chrome with `chrome://extensions` →
+**Developer mode** → **Load unpacked** → its folder (the one with `manifest.json`).
+
+## Main extensions (what users run)
+
+| Folder | Name in Chrome | What it does |
+|---|---|---|
+| [`media_sniffer/`](media_sniffer) | HubDownload Media Sniffer | Finds the media on the pages you visit and hands it to the HubDownload engine. Talks to the engine through the relay (`hubdl install <ID>`). Also answers the Pagination Controller. |
+| [`pagination_controller/`](pagination_controller) | Pagination Controller | Finds a site's listing pages, opens them one by one under your rules, and tells HubDownload when each page is ready. A separate extension, joined to HubDownload by the protocol in `docs/design/controller_protocol.md`. |
+
+Both have a fixed ID (see `docs/conventions.md` §5).
+
+## Test doubles (stand-ins for testing)
+
+| Folder | Name in Chrome | What it does |
+|---|---|---|
+| [`test_doubles/fake_receiver/`](test_doubles/fake_receiver) | Fake receiver (Pagination Controller, dev) | Plays HubDownload's part of the protocol in a mode you pick, so the controller can be tested alone. |

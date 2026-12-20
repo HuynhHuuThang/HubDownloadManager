@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="next" href="https://blog.test/page/3/">
+<link rel="stylesheet" href="https://blog.test/wp-content/style.css">
+<script>
+  // a link inside a script is not a link: <a href="/from-script">x</a>
+  document.write('<a href="/document-write">y</a>');
+</script>
+<style>a[href="/from-style"] { color: red }</style>
+</head>
+<body class="archive paged">
+<header><nav class="menu"><ul>
+  <li><a href="https://blog.test/">Home</a></li>
+  <li><a href="https://blog.test/about/">About</a></li>
+</ul></nav></header>
+<!-- <a href="/commented-out">old</a> -->
+<main>
+<article class="post"><h2 class="entry-title"><a href="https://blog.test/2024/05/first-post/" rel="bookmark">First post</a></h2>
+  <a class="more-link" href="https://blog.test/2024/05/first-post/#more-12">Read more</a></article>
+<article class="post"><h2 class="entry-title"><a href="https://blog.test/2024/05/second-post/" rel="bookmark">Second &amp; last</a></h2></article>
+<nav class="navigation pagination" aria-label="Posts"><div class="nav-links">
+  <a class="prev page-numbers" href="https://blog.test/">Previous</a>
+  <a class="page-numbers" href="https://blog.test/">1</a>
+  <span aria-current="page" class="page-numbers current">2</span>
+  <a class="page-numbers" href="https://blog.test/page/3/">3</a>
+  <a class="next page-numbers" href="https://blog.test/page/3/">Next</a>
+</div></nav>
+</main>
+<footer><a href="https://blog.test/privacy-policy/">Privacy</a> <a href="mailto:hi@blog.test">Mail</a></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXTINF:10,
+free-preview.ts
+#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://late",KEYFORMAT="com.apple.streamingkeydelivery"
+#EXTINF:10,
+paid.ts
+#EXT-X-ENDLIST

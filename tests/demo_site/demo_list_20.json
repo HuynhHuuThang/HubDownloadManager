@@ -1,0 +1,170 @@
+{
+  "format": "hubdownload.list",
+  "version": 1,
+  "includesCredentials": false,
+  "defaults": {
+    "folder": "demo-20"
+  },
+  "items": [
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=1",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-01.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=2",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-02.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=3",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-03.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=4",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-04.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=5",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-05.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=6",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-06.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=7",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-07.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=8",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-08.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=9",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-09.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=10",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-10.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=11",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-11.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=12",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-12.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=13",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-13.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=14",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-14.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=15",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-15.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=16",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-16.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=17",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-17.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=18",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-18.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=19",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-19.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=20",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "demo-20.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    }
+  ]
+}

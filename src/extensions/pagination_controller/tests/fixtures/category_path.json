@@ -1,0 +1,15 @@
+{
+  "about": "/category/movies/n/ with no 'page' word in the address",
+  "scan": {
+    "url": "https://example.com/category/movies/",
+    "relNext": "https://example.com/category/movies/2/",
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://example.com/category/movies/2/", "text": "2", "inPager": true },
+      { "href": "https://example.com/category/movies/3/", "text": "3", "inPager": true },
+      { "href": "https://example.com/category/movies/37/", "text": "37", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://example.com/category/movies/{n}/", "base": 1, "step": 1, "from": 1, "to": 37,
+              "page1Url": "https://example.com/category/movies/", "source": "pager" }
+}

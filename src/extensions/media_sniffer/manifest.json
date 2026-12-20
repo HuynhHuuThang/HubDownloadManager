@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "HubDownload Media Sniffer",
+  "version": "1.6.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsPa1ecluHeEg5Q/Sc3rTynK2ilr7b04YbxEew1JT0iNk/ox6kssOLEyoaeYRoAHYMihZUvaLwsxBoY41N0ZsTGLhlVXFz4PnZpd2h/PSgC25G0SqfzvjY7zUKTzpBGVxD5DDtpfPamchMC49WnhF9aIN2YM9gyZIVQW8aQliFptgQ9jMBtJKZaZy1bC3mHEPTIQVv/DIP41o30BbMCpoYr819JqlzHBzGqpCxQvXDlE8WNQjixAovJmm4ljBgrtCmf7YPZK46TLqD/iWyPQjnPHfHPVm1cxtAdxjuNeGzr/VQEY3DrodgfTkkJjVrZ7UoOcy7LY3XUYypovPaqLcxQIDAQAB",
+  "description": "Detects media on the pages you visit and hands it to the HubDownload engine on this computer.",
+  "icons": {
+    "16": "icons/icon_16.png",
+    "32": "icons/icon_32.png",
+    "48": "icons/icon_48.png",
+    "128": "icons/icon_128.png"
+  },
+  "permissions": ["webRequest", "storage", "unlimitedStorage", "nativeMessaging", "cookies", "scripting", "activeTab"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "HubDownload",
+    "default_icon": {
+      "16": "icons/icon_16.png",
+      "32": "icons/icon_32.png"
+    },
+    "default_popup": "pages/popup.html"
+  }
+}

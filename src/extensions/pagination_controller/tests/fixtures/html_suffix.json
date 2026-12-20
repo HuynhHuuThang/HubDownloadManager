@@ -1,0 +1,15 @@
+{
+  "about": "-page-n.html file names",
+  "scan": {
+    "url": "https://example.net/videos/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://example.net/videos/page-2.html", "text": "2", "inPager": true },
+      { "href": "https://example.net/videos/page-3.html", "text": "3", "inPager": true },
+      { "href": "https://example.net/videos/page-9.html", "text": "9", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://example.net/videos/page-{n}.html", "base": 1, "step": 1, "from": 1, "to": 9,
+              "page1Url": "https://example.net/videos/", "source": "pager" }
+}

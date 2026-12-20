@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- The toolbar icon: the mark in the pages' top bar (pages/icons.svg#brand) on its blue square. The PNGs beside it
+       are this drawing at 16, 32, 48 and 128 pixels; Chrome doesn't take an SVG here. -->
+  <rect width="32" height="32" rx="7" fill="#1d5fe0"/>
+  <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="11" y="5" width="15" height="17" rx="3"/>
+    <path d="M6 10.5v12.5a4 4 0 0 0 4 4h10"/>
+    <path d="m16.5 10 4 3.5-4 3.5"/>
+  </g>
+</svg>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fake receiver</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 10px; width: 600px; }
+  fieldset { margin: 0 0 10px; border: 1px solid #ccc; }
+  label { display: inline-block; margin: 2px 12px 2px 0; }
+  input[type=number] { width: 70px; }
+  input[type=text] { width: 300px; font-family: ui-monospace, Consolas, monospace; }
+  button { padding: 3px 8px; }
+  code, li { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  ol { padding-left: 20px; max-height: 260px; overflow: auto; margin: 4px 0; }
+  li { margin-bottom: 3px; word-break: break-all; }
+  .hint { color: #666; }
+</style>
+</head>
+<body>
+<b>Fake receiver</b> · its ID: <code id="self"></code>
+<p class="hint">Stands in for HubDownload. Put the ID above in the controller's Connection settings.</p>
+
+<fieldset>
+  <legend>Mode</legend>
+  <label><input type="radio" name="mode" value="ok"> ok</label>
+  <label><input type="radio" name="mode" value="slow"> slow</label>
+  <label><input type="radio" name="mode" value="silent"> silent</label>
+  <label><input type="radio" name="mode" value="accept-then-silent"> accept-then-silent</label>
+  <label><input type="radio" name="mode" value="decline-busy"> decline busy</label>
+  <label><input type="radio" name="mode" value="not-ready"> not_ready</label>
+  <label><input type="radio" name="mode" value="forget"> forget</label>
+  <label><input type="radio" name="mode" value="late-done"> late done</label>
+  <div class="hint" id="about"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Settings</legend>
+  <label>Allowed controller ID <input type="text" id="allowed" placeholder="the controller's 32-letter ID"></label><br>
+  <label>done after <input type="number" id="doneAfterS" min="0"> s</label>
+  <label>progress every <input type="number" id="progressEveryS" min="1"> s</label>
+  <label>late done after <input type="number" id="lateDoneS" min="0"> s</label>
+</fieldset>
+
+<b>Messages</b>, newest first <button id="clear">Clear</button>
+<ol id="log" reversed></ol>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

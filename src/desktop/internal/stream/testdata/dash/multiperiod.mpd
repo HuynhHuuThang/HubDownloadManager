@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Two periods (an intro, then the episode): each chooses its own best video and audio, and the
+     second starts after a discontinuity. Its length comes from the MPD's duration. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT45S">
+  <BaseURL>https://media.example.com/show/ep1/</BaseURL>
+  <Period id="intro" start="PT0S" duration="PT10S">
+    <AdaptationSet mimeType="video/mp4">
+      <SegmentTemplate timescale="1" duration="5" media="intro/$RepresentationID$-$Number$.m4s" initialization="intro/$RepresentationID$-init.mp4"/>
+      <Representation id="i720" bandwidth="2000000" width="1280" height="720"/>
+      <Representation id="i1080" bandwidth="4000000" width="1920" height="1080"/>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4">
+      <SegmentTemplate timescale="1" duration="5" media="intro/aud-$Number$.m4s" initialization="intro/aud-init.mp4"/>
+      <Representation id="ia" bandwidth="96000"/>
+    </AdaptationSet>
+  </Period>
+  <Period id="main">
+    <BaseURL>part2/</BaseURL>
+    <AdaptationSet mimeType="video/mp4">
+      <SegmentTemplate timescale="1" duration="10" media="$RepresentationID$/$Number$.m4s" initialization="$RepresentationID$/init.mp4"/>
+      <Representation id="m1080" bandwidth="5000000" width="1920" height="1080"/>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4">
+      <SegmentTemplate timescale="1" duration="10" media="aud/$Number$.m4s" initialization="aud/init.mp4"/>
+      <Representation id="ma" bandwidth="128000"/>
+    </AdaptationSet>
+  </Period>
+</MPD>

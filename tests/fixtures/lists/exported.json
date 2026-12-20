@@ -1,0 +1,44 @@
+{
+  "format": "hubdownload.list",
+  "version": 1,
+  "createdAt": "2026-11-07T10:30:00Z",
+  "includesCredentials": false,
+  "defaults": {
+    "folder": "my-site",
+    "headers": {
+      "Referer": "https://example.com/"
+    }
+  },
+  "items": [
+    {
+      "url": "https://cdn.example.com/v/clip-001.mp4?sig=abc%2Fdef&Expires=1793999999",
+      "page": "https://example.com/videos/1",
+      "title": "Clip 001",
+      "fileName": "clip-001.mp4",
+      "folder": "batch-a",
+      "contentType": "video/mp4",
+      "size": 12047950,
+      "capturedAt": "2026-11-03T09:58:12Z",
+      "expiresAt": "2026-11-03T15:58:12Z",
+      "headers": {
+        "Referer": "https://example.com/videos/1",
+        "User-Agent": "Mozilla/5.0"
+      },
+      "expect": {
+        "size": 12047950,
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      }
+    },
+    {
+      "url": "https://cdn.example.com/v/clip-002.mp4",
+      "title": "Clip 002 — ünïcode \"q\" \\ \n \t \b \f \u0001 \u001f  \u2028 \u2029 <&>",
+      "headers": {
+        "X-Custom": "kept"
+      }
+    },
+    {
+      "url": "https://cdn.example.com/v/clip-003.mp4",
+      "expect": {}
+    }
+  ]
+}

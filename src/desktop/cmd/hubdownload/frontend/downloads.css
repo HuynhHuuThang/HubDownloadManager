@@ -1,0 +1,150 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* All Downloads, on top of app.css: the toolbar, the table (files, and batches with their files) and the details. */
+
+/* ---------- The toolbar and the page's head ---------- */
+.toolbar { display: flex; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tools { display: inline-flex; gap: 2px; }
+.tools + .tools { margin-left: 6px; padding-left: 7px; background: linear-gradient(var(--line), var(--line)) no-repeat left center / 1px 18px; }
+.picked { margin-left: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.search { position: relative; flex: 0 1 240px; min-width: 120px; margin-left: 12px; }
+.search .icon { position: absolute; left: 9px; top: 7px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; height: 30px; padding: 0 8px 0 31px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunken); }
+
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 12px 16px 10px; }
+.titles { flex: 1 1 200px; min-width: 0; }
+.titles .summary { margin-top: 2px; }
+.tabs { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--sunken); }
+.tabs button { min-height: 26px; padding: 3px 10px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: 12px; }
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(20 30 50 / 16%); }
+.tabs .count { margin-left: 5px; font-variant-numeric: tabular-nums; }
+.panel > .message { display: flex; align-items: flex-start; gap: 8px; margin: 0 16px 10px; padding: 4px 4px 4px 12px; }
+.panel > .message span { flex: 1; padding: 6px 0; }
+
+/* ---------- The table ---------- */
+.table-wrap { flex: 1; min-height: 0; overflow: auto; overflow-anchor: none; }
+.files { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; outline: 0; }
+.files tbody { border: 0; }
+.files th { position: sticky; top: 0; z-index: 2; height: 30px; padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; }
+.files th > button { display: inline-flex; align-items: center; gap: 4px; min-height: 0; padding: 4px 0; border: 0; background: none; color: inherit; font-size: inherit; font-weight: 600; }
+.files th > button:hover { color: var(--fg); }
+.files th .icon { width: 12px; height: 12px; visibility: hidden; }
+.files th[aria-sort="ascending"], .files th[aria-sort="descending"] { color: var(--fg); }
+.files th[aria-sort="ascending"] .icon, .files th[aria-sort="descending"] .icon { visibility: visible; }
+.files th[aria-sort="ascending"] .icon { transform: rotate(180deg); }
+.files td { height: var(--row); padding: 0 8px; border-bottom: 1px solid var(--line); background: var(--surface); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files tbody.space td { padding: 0; border: 0; background: none; } /* only a height: the rows out of view */
+.files tbody tr { cursor: default; user-select: none; }
+.files tbody tr.nested td { height: var(--row-nested); background: var(--sunken); }
+.files tbody tr:hover td { background: var(--hover); }
+.files tbody tr[aria-selected="true"] td { background: var(--select); }
+.files:focus-visible tr.current td { box-shadow: inset 0 2px var(--accent), inset 0 -2px var(--accent); }
+.files:focus-visible tr.current td:first-child { box-shadow: inset 2px 0 var(--accent), inset 0 2px var(--accent), inset 0 -2px var(--accent); }
+.files:focus-visible tr.current td:last-child { box-shadow: inset -2px 0 var(--accent), inset 0 2px var(--accent), inset 0 -2px var(--accent); }
+.files .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The same widths as columns.js's start. */
+.files .c-check { width: 34px; padding: 0 0 0 14px; }
+.files .c-size { width: 74px; }
+.files .c-status { width: 118px; }
+.files .c-progress { width: 136px; }
+.files .c-speed { width: 80px; }
+.files .c-left { width: 74px; }
+.files .c-added { width: 128px; }
+.files .c-fill { width: 0; padding: 0; }
+.files .c-more { position: sticky; right: 0; width: 40px; padding: 0 8px 0 0; text-align: right; }
+.files th.c-more { z-index: 3; }
+
+.grip { position: absolute; right: 0; top: 0; bottom: 0; width: 11px; cursor: col-resize; touch-action: none; }
+.grip::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line-strong); }
+.grip:hover::after, .grip:focus-visible::after, .grip.on::after { top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.grip:focus-visible { outline: 0; }
+.guide { position: absolute; z-index: 5; bottom: 0; width: 1px; background: var(--accent); pointer-events: none; }
+body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
+
+.files td.c-check input { opacity: 0; }
+.files tr:hover .c-check input, .files tr[aria-selected="true"] .c-check input, .files.many .c-check input { opacity: 1; }
+.file { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.nested .file { padding-left: 34px; }
+.file .words { min-width: 0; }
+.tile { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 7px; background: var(--sunken); color: var(--muted); }
+.nested .tile { width: 26px; height: 26px; }
+.nested .tile, [aria-selected="true"] .tile { background: var(--surface); }
+.name { display: flex; font-weight: 600; }
+.nested .name { font-weight: 400; }
+.name .start { overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.name .end { flex: none; white-space: pre; }
+.from { display: block; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; }
+.from.warn { color: var(--bad); }
+button.fold, button.more { display: inline-grid; place-items: center; flex: none; min-height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); }
+button.fold { width: 22px; margin-right: -6px; }
+button.fold .icon { width: 14px; height: 14px; transition: transform .12s; }
+[aria-expanded="true"] button.fold .icon { transform: rotate(90deg); }
+button.more { width: 28px; }
+button.fold:hover, button.more:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+.status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.status .icon { width: 15px; height: 15px; }
+.status.run { color: var(--accent); }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+.status.bad { color: var(--bad); }
+.line { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.line b { font-weight: 600; }
+.bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar > span { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s; }
+.bar.ok > span { background: var(--done-bar); }
+.bar.warn > span { background: var(--warn); }
+.bar.wait > span { background: var(--line-strong); }
+.bar.unknown > span { width: 30%; animation: slide 1.4s ease-in-out infinite; }
+@keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
+.reason { overflow: hidden; text-overflow: ellipsis; color: var(--bad); font-size: 12px; }
+.reason.waiting { color: var(--warn); }
+
+/* The batch "Show this batch" or a notification asked for, marked for a moment. */
+.files tr.flash td { animation: flash 2s ease-out; }
+@keyframes flash { 0%, 45% { background: color-mix(in srgb, var(--accent) 26%, var(--surface)); } }
+
+.empty { padding: 56px 24px; text-align: center; color: var(--muted); }
+.empty b { display: block; margin-bottom: 4px; color: var(--fg); font-size: 15px; }
+.empty button { display: block; margin: 12px auto 0; }
+
+/* ---------- The details ---------- */
+.details { flex: none; display: flex; flex-direction: column; min-height: 0; max-height: 44%; border-top: 1px solid var(--line); }
+.details header { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; }
+.details h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.details-body { overflow: auto; padding: 0 16px 14px; }
+.details-body .actions { margin-top: 12px; }
+.problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; padding: 8px 12px; border-radius: 6px; background: color-mix(in srgb, currentColor 9%, transparent); color: var(--bad); }
+.problem.waiting { color: var(--warn); }
+.problem span { flex: 1 1 240px; overflow-wrap: anywhere; user-select: text; }
+.problem button { color: var(--fg); }
+.parts { display: flex; gap: 2px; margin: 2px 0 12px; }
+.parts div { flex: 1 1 0; height: 8px; min-width: 2px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.parts span { display: block; height: 100%; background: var(--accent); }
+.parts.ok span { background: var(--done-bar); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; margin: 0; }
+.facts div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+.facts .wide { grid-column: 1 / -1; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; user-select: text; font-variant-numeric: tabular-nums; }
+
+.toast { position: absolute; left: 50%; bottom: 16px; z-index: 10; max-width: 90%; padding: 8px 14px; border-radius: 8px; background: var(--fg); color: var(--surface); box-shadow: var(--shadow); transform: translateX(-50%); overflow-wrap: anywhere; }
+
+/* As the window narrows, the least needed columns leave first; the details still have what they said. */
+@media (max-width: 1080px) { .files .c-left { display: none; } }
+@media (max-width: 1000px) { .files .c-speed { display: none; } }
+@media (max-width: 860px) {
+  .files .c-added, .picked { display: none; }
+  .facts { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .files .c-size, .tile { display: none; }
+  .files .c-progress { width: 112px; }
+  .nested .file { padding-left: 24px; }
+  button.tool { width: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar > span, button.fold .icon { transition: none; }
+  .bar.unknown > span, .files tr.flash td { animation: none; }
+}

@@ -1,0 +1,230 @@
+{
+  "broken.json": [
+    {
+      "item": -1,
+      "field": "defaults.folder",
+      "severity": "error"
+    },
+    {
+      "item": 1,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": 2,
+      "field": "fileName",
+      "severity": "error"
+    },
+    {
+      "item": 3,
+      "field": "fileName",
+      "severity": "warning"
+    },
+    {
+      "item": 3,
+      "field": "folder",
+      "severity": "error"
+    },
+    {
+      "item": 4,
+      "field": "size",
+      "severity": "error"
+    },
+    {
+      "item": 5,
+      "field": "headers.Range",
+      "severity": "warning"
+    },
+    {
+      "item": 5,
+      "field": "headers.X-Test",
+      "severity": "error"
+    },
+    {
+      "item": 6,
+      "field": "url",
+      "severity": "warning"
+    }
+  ],
+  "example.json": [],
+  "export_source.json": [],
+  "minimal.json": [],
+  "odd.json": [
+    {
+      "item": -1,
+      "field": "defaults.headers.Range",
+      "severity": "warning"
+    },
+    {
+      "item": -1,
+      "field": "defaults.headers.bad name",
+      "severity": "error"
+    },
+    {
+      "item": 0,
+      "field": "page",
+      "severity": "warning"
+    },
+    {
+      "item": 0,
+      "field": "fileName",
+      "severity": "warning"
+    },
+    {
+      "item": 1,
+      "field": "fileName",
+      "severity": "warning"
+    },
+    {
+      "item": 1,
+      "field": "folder",
+      "severity": "warning"
+    },
+    {
+      "item": 2,
+      "field": "fileName",
+      "severity": "error"
+    },
+    {
+      "item": 3,
+      "field": "folder",
+      "severity": "error"
+    },
+    {
+      "item": 4,
+      "field": "folder",
+      "severity": "error"
+    },
+    {
+      "item": 5,
+      "field": "headers.X-Cr",
+      "severity": "error"
+    },
+    {
+      "item": 5,
+      "field": "headers.X:Colon",
+      "severity": "error"
+    },
+    {
+      "item": 5,
+      "field": "headers.Accept-Encoding",
+      "severity": "warning"
+    },
+    {
+      "item": 6,
+      "field": "cookies[0].name",
+      "severity": "error"
+    },
+    {
+      "item": 6,
+      "field": "cookies[1].name",
+      "severity": "error"
+    },
+    {
+      "item": 6,
+      "field": "cookies[1].value",
+      "severity": "error"
+    },
+    {
+      "item": 7,
+      "field": "size",
+      "severity": "error"
+    },
+    {
+      "item": 7,
+      "field": "expect.size",
+      "severity": "error"
+    },
+    {
+      "item": 7,
+      "field": "expect.sha256",
+      "severity": "error"
+    },
+    {
+      "item": 9,
+      "field": "url",
+      "severity": "warning"
+    },
+    {
+      "item": 10,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": 11,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": 12,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": 13,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": -1,
+      "field": "includesCredentials",
+      "severity": "warning"
+    }
+  ],
+  "truncated.json": [
+    {
+      "item": -1,
+      "field": "",
+      "severity": "error"
+    }
+  ],
+  "types.json": [
+    {
+      "item": 0,
+      "field": "expect.size",
+      "severity": "error"
+    },
+    {
+      "item": 1,
+      "field": "url",
+      "severity": "error"
+    },
+    {
+      "item": 2,
+      "field": "",
+      "severity": "error"
+    },
+    {
+      "item": 3,
+      "field": "headers.X-Number",
+      "severity": "error"
+    },
+    {
+      "item": 4,
+      "field": "size",
+      "severity": "error"
+    },
+    {
+      "item": 5,
+      "field": "cookies",
+      "severity": "error"
+    },
+    {
+      "item": 6,
+      "field": "",
+      "severity": "error"
+    }
+  ],
+  "wrong_format.json": [
+    {
+      "item": -1,
+      "field": "format",
+      "severity": "error"
+    },
+    {
+      "item": -1,
+      "field": "version",
+      "severity": "error"
+    }
+  ]
+}

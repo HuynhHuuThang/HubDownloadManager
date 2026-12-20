@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "items": [
+    { "url": "https://a.example/1.mp4", "expect": { "size": "big" } },
+    { "url": 5 },
+    { "url": "https://a.example/2.mp4", "capturedAt": "yesterday" },
+    { "url": "https://a.example/3.mp4", "headers": { "X-Number": 1 } },
+    { "url": "https://a.example/4.mp4", "size": 1.5 },
+    { "url": "https://a.example/5.mp4", "cookies": { "name": "a" } },
+    "not an object",
+    { "url": "https://a.example/6.mp4", "title": "fine" }
+  ]
+}
