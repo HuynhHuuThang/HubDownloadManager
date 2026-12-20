@@ -1,0 +1,13 @@
+{
+  "about": "An infinite-scroll page: no pager, no rel=next",
+  "scan": {
+    "url": "https://feed.example.com/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://feed.example.com/post/1", "text": "First post", "inPager": false },
+      { "href": "https://feed.example.com/about", "text": "About", "inPager": false }
+    ]
+  },
+  "expect": { "template": "", "base": 1, "step": 1, "from": 1, "to": null, "page1Url": "", "source": "none" }
+}

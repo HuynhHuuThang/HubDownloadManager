@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The run page, on top of theme.css: what to open on the left, the rules on the right, the run under them. */
+
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 12px; }
+aside { display: grid; gap: 12px; align-content: start; }
+
+/* What to do: three modes, drawn as one segmented control. */
+.modes { display: inline-flex; gap: 3px; padding: 3px; border-radius: 9px; background: var(--sunken); }
+.modes label { position: relative; display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 14px; border-radius: 7px; color: var(--muted); font-weight: 500; white-space: nowrap; cursor: pointer; }
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label:hover { color: var(--fg); }
+.modes label:has(:checked) { background: var(--surface); color: var(--accent); font-weight: 600; box-shadow: 0 1px 3px rgb(24 39 75 / 16%); }
+.modes label:has(:focus-visible) { outline: 2px solid var(--accent); }
+.badge { padding: 0 7px; border-radius: 9px; background: var(--select); color: var(--accent); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.intro { margin: 8px 2px 14px; }
+
+.panel { display: grid; gap: 14px; }
+.detect { padding: 12px 14px; border-radius: 8px; background: var(--side); }
+.detect .hint:empty, #connection:empty { display: none; }
+.plain-label { display: flex; align-items: center; min-height: 20px; font-size: 12.5px; font-weight: 500; }
+.pick { display: grid; grid-template-columns: 96px 96px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pick input { width: 100%; }
+
+/* What the fields above come to. */
+.picked { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; }
+#pickedCount { font-weight: 600; font-variant-numeric: tabular-nums; }
+#pickedCount.error, #pickedCount.hint { font-weight: 400; }
+#pickedPages { overflow-wrap: anywhere; }
+#pickedUrls { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 10px; margin: 8px 0 0; font-size: 12px; }
+#pickedUrls dt { color: var(--muted); }
+#pickedUrls dd { margin: 0; overflow: hidden; font-family: var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+
+#scanModes { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.choices { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.choices > div { display: flex; align-items: center; gap: 7px; }
+.choices input { width: 15px; height: 15px; margin: 0; }
+.choices label { cursor: pointer; }
+
+textarea { line-height: 1.6; resize: vertical; white-space: pre; overflow-x: auto; }
+ul.skipped { margin: 0; padding-left: 18px; }
+ul.skipped:empty { display: none; }
+
+/* ---------- The rules ---------- */
+.rule { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
+h2 + .rule { margin-top: 6px; }
+.unit { display: grid; grid-template-columns: 88px 24px; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.unit input { width: 100%; color: var(--fg); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+#hubRules { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+input[role="switch"] { appearance: none; position: relative; width: 36px; height: 20px; margin: 0 31px 0 0; border-radius: 10px; background: var(--muted); cursor: pointer; transition: background .15s; }
+input[role="switch"]::before { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); transition: transform .15s; }
+input[role="switch"]:checked { background: var(--accent); }
+input[role="switch"]:checked::before { transform: translateX(16px); }
+summary { display: flex; align-items: center; gap: 6px; min-height: 32px; border-radius: 6px; color: var(--muted); font-size: 12.5px; list-style: none; cursor: pointer; }
+summary:hover { color: var(--accent); }
+details[open] > summary .icon { transform: rotate(90deg); }
+.foot { margin-top: 8px; }
+.connection-buttons { display: flex; gap: 8px; margin-top: 10px; }
+#connectionCard .field { margin-top: 8px; }
+#connection { margin-top: 8px; overflow-wrap: anywhere; }
+
+/* ---------- The controls: they stay in view, over the fields and over the table ---------- */
+.runbar { position: sticky; top: calc(var(--topbar) + 8px); bottom: 12px; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 12px 18px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.runbar-text { flex: 1; min-width: 0; display: grid; gap: 5px; margin-right: 12px; }
+#ready { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.status:empty { display: none; }
+.runbar button { min-height: 36px; padding: 4px 18px; font-size: 13px; }
+
+.run-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+#progress { margin-top: 2px; font-variant-numeric: tabular-nums; }
+#runBox .table-wrap { margin-top: 8px; }
+#more:not(:empty) { padding-top: 8px; }
+
+@media (max-width: 900px) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 620px) {
+  .pick { grid-template-columns: 1fr 1fr; }
+  .pick .field:nth-child(n + 3) { grid-column: 1 / -1; }
+  .modes { display: flex; }
+  .modes label { flex: 1; justify-content: center; padding: 4px 6px; }
+  .runbar { flex-wrap: wrap; }
+  .runbar-text { flex-basis: 100%; margin: 0; }
+}

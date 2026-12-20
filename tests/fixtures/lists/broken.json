@@ -1,0 +1,12 @@
+{
+  "defaults": { "folder": "../outside" },
+  "items": [
+    { "url": "https://example.com/ok.mp4" },
+    { "url": "blob:https://example.com/7f3a" },
+    { "url": "https://example.com/b.mp4", "fileName": "..\\..\\Windows\\evil.dll" },
+    { "url": "https://example.com/c.mp4", "fileName": "what?.mp4", "folder": "C:\\Users" },
+    { "url": "https://example.com/d.mp4", "size": "large" },
+    { "url": "https://example.com/e.mp4", "headers": { "X-Test": "a\r\nHost: other", "Range": "bytes=0-" } },
+    { "url": "https://example.com/ok.mp4" }
+  ]
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagination Controller: log</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="log.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg>Pagination Controller</div>
+  <nav aria-label="Pages">
+    <a class="nav-link" href="run.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Run</a>
+    <a class="nav-link" href="links.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#links"/></svg>Links</a>
+    <a class="nav-link" href="log.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="icons.svg#log"/></svg>Log</a>
+  </nav>
+</header>
+
+<main class="page">
+<h1 class="sr-only">Log</h1>
+<section id="nowBox" class="card">
+  <h2>Now open</h2>
+  <div id="nowLine"></div>
+  <div id="nowBar" class="bar" hidden><i class="good"></i><i class="bad"></i><i class="busy"></i></div>
+  <div id="nowNotes" class="hint"></div>
+  <div class="table-wrap" id="nowTable">
+  <table>
+    <thead><tr><th>#</th><th>Page</th><th>State</th><th>For</th><th>Last word</th></tr></thead>
+    <tbody id="now"></tbody>
+  </table>
+  </div>
+  <div id="nothingOpen" class="hint">No page is open.</div>
+</section>
+
+<section class="card">
+  <h2>Pages</h2>
+  <div class="filters">
+    <label>Site <select id="site"><option value="">All sites</option></select></label>
+    <label>Run <select id="run"><option value="">All runs</option></select></label>
+    <label>State <select id="state"><option value="">All states</option></select></label>
+    <span class="spacer"></span>
+    <button id="clear" class="danger" disabled>Clear this site</button>
+  </div>
+  <div id="count" class="hint"></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Site</th><th>Run</th><th>#</th><th>Page</th><th>State</th><th>Result</th><th>Ended</th></tr></thead>
+    <tbody id="entries"></tbody>
+  </table>
+  </div>
+  <div id="more" class="hint"></div>
+</section>
+</main>
+
+<script type="module" src="log.js"></script>
+</body>
+</html>

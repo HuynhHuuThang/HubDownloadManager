@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SegmentBase (one file per representation, indexed by its sidx) and a bare BaseURL: each is one
+     whole file to download. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT1M30S" profiles="urn:mpeg:dash:profile:isoff-on-demand:2011">
+  <Period>
+    <AdaptationSet mimeType="video/mp4">
+      <Representation id="1080" bandwidth="4000000" width="1920" height="1080">
+        <BaseURL>https://other.example.com/full-1080.mp4</BaseURL>
+        <SegmentBase indexRange="863-1050">
+          <Initialization range="0-862"/>
+        </SegmentBase>
+      </Representation>
+      <Representation id="480" bandwidth="900000" width="854" height="480">
+        <BaseURL>full-480.mp4</BaseURL>
+        <SegmentBase indexRange="700-900"/>
+      </Representation>
+    </AdaptationSet>
+    <AdaptationSet mimeType="audio/mp4">
+      <Representation id="aud" bandwidth="128000">
+        <BaseURL>audio.mp4</BaseURL>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

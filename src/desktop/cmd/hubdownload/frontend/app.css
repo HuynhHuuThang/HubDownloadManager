@@ -1,0 +1,153 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* What every page of the window shares: the colours, the sidebar, the status bar, buttons and messages. */
+
+:root {
+  --canvas: #e6edf7; /* behind the panels */
+  --side: #f2f6fc;
+  --surface: #ffffff;
+  --sunken: #f3f6fa;
+  --hover: #f2f6fc;
+  --fg: #1b2230;
+  --muted: #5a6577;
+  --line: #e1e7ef;
+  --line-strong: #c9d3e0;
+  --accent: #1d5fe0;
+  --accent-fg: #ffffff;
+  --select: #e3ecfd;
+  --ok: #18794a;
+  --bad: #c62f3b;
+  --warn: #8f5a00;
+  --track: #e4eaf2;
+  --done-bar: #7dbf9d;
+  --shadow: 0 8px 28px rgb(24 39 75 / 18%), 0 1px 3px rgb(24 39 75 / 12%);
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #090d14;
+    --side: #10161f;
+    --surface: #151c27;
+    --sunken: #1b2431;
+    --hover: #1a2330;
+    --fg: #e4eaf3;
+    --muted: #98a5b8;
+    --line: #253040;
+    --line-strong: #3a485c;
+    --accent: #6ba3ff;
+    --accent-fg: #0a1424;
+    --select: #1d3050;
+    --ok: #58c98c;
+    --bad: #ff7b83;
+    --warn: #e0a94a;
+    --track: #283445;
+    --done-bar: #3c7f5d;
+    --shadow: 0 10px 32px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 5%);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* class rules below set display; hidden must still hide */
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--fg);
+  font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden; /* the panels scroll, not the window */
+}
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.muted, .hint { color: var(--muted); }
+.spacer { flex: 1; }
+.summary { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.icon { display: block; width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ---------- The panels ---------- */
+.shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 8px; padding: 8px 8px 0; }
+.panel { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; background: var(--surface); }
+.panel.scroll { display: block; overflow: auto; padding: 14px 16px; }
+
+/* ---------- The sidebar ---------- */
+.sidebar { background: var(--side); }
+.brand { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; font-size: 14px; font-weight: 600; }
+.brand img { width: 24px; height: 24px; }
+.nav-scroll { flex: 1; overflow-y: auto; padding: 0 8px 8px; }
+.nav-foot { padding: 8px; border-top: 1px solid var(--line); }
+.sidebar h2 { padding: 14px 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
+.nav-link { display: flex; align-items: center; gap: 9px; min-height: 30px; padding: 4px 8px; border-radius: 6px; color: inherit; text-decoration: none; }
+.nav-link .icon { color: var(--muted); }
+.nav-link .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav-link .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.nav-link .count.bad { color: var(--bad); font-weight: 600; }
+.nav-link:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.nav-link[aria-current] { background: var(--select); font-weight: 600; }
+.nav-link[aria-current] .icon { color: var(--accent); }
+.nav-link:focus-visible { outline-offset: -2px; }
+
+/* ---------- The status bar ---------- */
+footer { display: flex; align-items: center; gap: 16px; padding: 6px 18px 8px; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+footer .state { display: inline-flex; align-items: center; gap: 6px; min-width: 0; } /* a long problem is the one that gives way */
+footer .now, footer .limit, footer .about { flex: none; }
+footer #status-text { overflow: hidden; text-overflow: ellipsis; }
+footer strong { color: var(--accent); font-weight: 600; margin-right: 6px; }
+footer strong:empty { margin: 0; }
+.dot, .chrome::before { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--line-strong); }
+.dot.ok { background: var(--ok); }
+.dot.bad { background: var(--bad); }
+.chrome { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.chrome::before { content: ""; }
+.chrome.on::before { background: var(--ok); }
+.chrome.off { color: var(--warn); font-weight: 600; }
+.chrome.off::before { background: var(--warn); }
+
+/* ---------- Buttons, boxes, messages ---------- */
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { min-height: 28px; padding: 3px 11px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+select { padding: 3px 6px; }
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .65; color: var(--muted); cursor: default; }
+button.danger { color: var(--bad); }
+button.danger:disabled { color: var(--muted); }
+button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button.primary:hover:not(:disabled) { color: var(--accent-fg); filter: brightness(1.08); }
+button.primary:disabled { background: var(--sunken); border-color: var(--line); color: var(--muted); }
+button.kill { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+button.kill:hover:not(:disabled) { border-color: var(--bad); color: var(--surface); filter: brightness(1.08); }
+button.small { min-height: 24px; padding: 1px 10px; font-size: 12px; }
+button.tool { display: inline-grid; place-items: center; width: 32px; min-height: 30px; padding: 0; border: 0; background: none; }
+button.tool:hover:not(:disabled) { background: var(--sunken); }
+button.tool.danger:not(:hover):not(:disabled) { color: inherit; }
+button.tool:disabled { color: var(--line-strong); opacity: 1; }
+button.tool[aria-pressed="true"] { background: var(--select); color: var(--accent); }
+input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); vertical-align: middle; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.message, .confirm { margin: 0 0 10px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); overflow-wrap: anywhere; }
+.message.bad { border-color: var(--bad); color: var(--bad); }
+.message.good { border-color: var(--ok); }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; border-color: var(--bad); }
+.confirm span { flex: 1; min-width: 240px; }
+
+dialog { border: 0; border-radius: 10px; padding: 20px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(10 16 28 / 45%); }
+dialog h2 { margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+dialog.ask { width: min(440px, calc(100vw - 32px)); }
+dialog.ask p { color: var(--muted); overflow-wrap: anywhere; }
+dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+.menu { position: fixed; z-index: 20; min-width: 212px; padding: 5px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 10px; border: 0; border-radius: 5px; background: none; text-align: left; font-size: 13px; }
+.menu button .icon { color: var(--muted); }
+.menu button:hover, .menu button:focus { background: var(--select); color: inherit; outline: 0; }
+.menu button.danger, .menu button.danger .icon { color: var(--bad); }
+.menu hr { margin: 5px 4px; border: 0; border-top: 1px solid var(--line); }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 184px minmax(0, 1fr); }
+  footer .limit, footer .about { display: none; }
+}

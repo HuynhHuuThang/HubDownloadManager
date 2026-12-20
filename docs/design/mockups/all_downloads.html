@@ -1,0 +1,794 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- A clickable mockup with sample data. Nothing here reaches the engine. -->
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HubDownload · All Downloads mockup</title>
+<style>
+/* ---------- Tokens ---------- */
+:root, [data-theme="light"] {
+  --canvas: #e6edf7; --side: #f2f6fc; --surface: #ffffff; --sunken: #f3f6fa; --hover: #f2f6fc;
+  --fg: #1b2230; --muted: #5a6577; --line: #e1e7ef; --line-strong: #c9d3e0;
+  --accent: #1d5fe0; --accent-fg: #ffffff; --select: #e3ecfd;
+  --ok: #18794a; --bad: #c62f3b; --warn: #8f5a00; --track: #e4eaf2; --done-bar: #7dbf9d;
+  --shadow: 0 8px 28px rgb(24 39 75 / 18%), 0 1px 3px rgb(24 39 75 / 12%);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --canvas: #090d14; --side: #10161f; --surface: #151c27; --sunken: #1b2431; --hover: #1a2330;
+  --fg: #e4eaf3; --muted: #98a5b8; --line: #253040; --line-strong: #3a485c;
+  --accent: #6ba3ff; --accent-fg: #0a1424; --select: #1d3050;
+  --ok: #58c98c; --bad: #ff7b83; --warn: #e0a94a; --track: #283445; --done-bar: #3c7f5d;
+  --shadow: 0 10px 32px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 5%);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: var(--fg); background: #7d8796; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+h1, h2, h3, p { margin: 0; }
+svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.muted { color: var(--muted); }
+.spacer { flex: 1; }
+
+/* ---------- Mockup controls: not part of the app ---------- */
+#mockbar { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 12px; background: #20262f; color: #dfe5ee; font-size: 12px; }
+#mockbar b { font-weight: 600; }
+#mockbar label { display: flex; gap: 6px; align-items: center; }
+#mockbar select { color: #fff; background: #37404d; border: 1px solid #566173; border-radius: 4px; padding: 2px 6px; }
+#stage { flex: 1; min-height: 0; overflow: auto; display: flex; padding: 16px; }
+#stage[data-size="fill"] { padding: 0; }
+
+/* ---------- Window ---------- */
+#window { container: win / inline-size; margin: auto; flex: none; display: flex; flex-direction: column; overflow: hidden; background: var(--canvas); color: var(--fg); }
+#stage:not([data-size="fill"]) #window { border-radius: 8px; box-shadow: 0 12px 48px rgb(0 0 0 / 40%); }
+.titlebar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; font-size: 12px; }
+.titlebar i { font-style: normal; width: 40px; text-align: center; color: var(--muted); }
+.shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 212px minmax(0, 1fr); gap: 8px; padding: 0 8px; }
+.panel { background: var(--surface); border-radius: 10px; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+/* ---------- Sidebar ---------- */
+.side { background: var(--side); }
+.brand { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; font-size: 14px; font-weight: 600; }
+.brand svg { width: 24px; height: 24px; }
+.side-scroll { flex: 1; overflow-y: auto; padding: 0 8px 8px; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.side h2 { font-size: 11px; font-weight: 600; color: var(--muted); padding: 14px 8px 4px; }
+.nav { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 30px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.nav svg { color: var(--muted); }
+.nav .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.nav .count.bad { color: var(--bad); font-weight: 600; }
+.nav:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.nav[aria-current] { background: var(--select); font-weight: 600; }
+.nav[aria-current] svg { color: var(--accent); }
+.nav + h2 { margin-top: 2px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); flex: none; }
+.dot.ok { background: var(--ok); }
+.side-foot { padding: 8px; border-top: 1px solid var(--line); }
+
+/* ---------- Toolbar and heading ---------- */
+.toolbar { display: flex; align-items: center; gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.tool { display: inline-grid; place-items: center; width: 32px; height: 30px; border: 0; border-radius: 6px; background: none; }
+.tool:hover:not(:disabled) { background: var(--sunken); color: var(--accent); }
+.tool.danger:hover:not(:disabled) { color: var(--bad); }
+.tool:disabled { color: var(--line-strong); }
+.tool[aria-pressed="true"] { background: var(--select); color: var(--accent); }
+.sep { width: 1px; height: 18px; background: var(--line); margin: 0 6px; }
+.picked { margin-left: 8px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.search { margin-left: 12px; position: relative; flex: 0 1 240px; min-width: 120px; }
+.search svg { position: absolute; left: 9px; top: 7px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; height: 30px; padding: 0 10px 0 31px; border: 1px solid var(--line); border-radius: 6px; background: var(--sunken); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 12px 16px 10px; }
+.head h1 { font-size: 18px; line-height: 1.3; font-weight: 600; overflow-wrap: anywhere; }
+.head .sub { color: var(--muted); font-size: 12px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.head .titles { flex: 1 1 200px; min-width: 0; }
+.tabs { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--sunken); }
+.tabs button { border: 0; background: none; border-radius: 5px; padding: 4px 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.tabs button span { margin-left: 4px; font-variant-numeric: tabular-nums; }
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(20 30 50 / 16%); }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 11px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 12.5px; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { color: var(--muted); opacity: .65; }
+.btn.danger { color: var(--bad); } .btn.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.primary:hover:not(:disabled) { color: var(--accent-fg); filter: brightness(1.08); }
+.btn.kill { background: var(--bad); border-color: var(--bad); color: var(--surface); }
+.btn.kill:hover:not(:disabled) { color: var(--surface); filter: brightness(1.08); }
+.select { height: 28px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); padding: 0 6px; font-size: 12.5px; }
+.head-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* ---------- Table ---------- */
+.table-wrap { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+table.files { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.files tbody tr { scroll-margin-top: 32px; }
+.files th { position: sticky; top: 0; z-index: 2; background: var(--surface); text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 0 8px; height: 30px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.files th button { border: 0; background: none; padding: 4px 0; font-weight: 600; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
+.files th button:hover { color: var(--fg); }
+.files th svg { width: 12px; height: 12px; visibility: hidden; }
+.files th[aria-sort="ascending"] svg, .files th[aria-sort="descending"] svg { visibility: visible; }
+.files th[aria-sort="ascending"] svg { transform: rotate(180deg); }
+.files th[aria-sort="ascending"], .files th[aria-sort="descending"] { color: var(--fg); }
+.files td { padding: 0 8px; height: 46px; border-bottom: 1px solid var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files tbody tr { cursor: default; user-select: none; }
+.files tbody tr:hover td { background: var(--hover); }
+.files tbody tr[aria-selected="true"] td { background: var(--select); border-bottom-color: transparent; }
+.files tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.c-check { width: 34px; padding: 0 0 0 14px !important; } .c-size { width: 74px; } .c-status { width: 114px; } .c-progress { width: 136px; }
+.c-speed { width: 80px; } .c-left { width: 74px; } .c-added { width: 122px; } .c-fill { width: 0; padding: 0 !important; } .c-more { width: 40px; padding: 0 8px 0 0 !important; position: sticky; right: 0; background: var(--surface); }
+.files th.c-more { z-index: 3; }
+input[type="checkbox"] { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); vertical-align: middle; }
+/* Column borders you can drag. The grip is wider than its line, so it is easy to catch. */
+.grip { position: absolute; right: 0; top: 0; bottom: 0; width: 11px; cursor: col-resize; touch-action: none; }
+.grip::after { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 1px; background: var(--line-strong); }
+.grip:hover::after, .grip:focus-visible::after, .grip.on::after { top: 0; bottom: 0; width: 3px; background: var(--accent); }
+#guide { position: absolute; z-index: 5; width: 1px; bottom: 0; background: var(--accent); pointer-events: none; }
+body.resizing, body.resizing * { cursor: col-resize !important; user-select: none !important; }
+/* Batches, and their files under them. */
+.fold { flex: none; width: 22px; height: 28px; margin-right: -6px; padding: 0; border: 0; border-radius: 5px; background: none; display: inline-grid; place-items: center; color: var(--muted); }
+.fold:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.fold svg { width: 14px; height: 14px; transition: transform .12s; }
+tr[aria-expanded="true"] .fold svg { transform: rotate(90deg); }
+.files tr.nested td { height: 40px; background: var(--sunken); }
+.files tr.nested td .file { padding-left: 34px; }
+.files tr.nested .tile { width: 26px; height: 26px; background: var(--surface); }
+.files tr.nested .name { font-weight: 400; }
+.files tr.flash td { animation: flash 2s ease-out; }
+@keyframes flash { 0%, 45% { background: color-mix(in srgb, var(--accent) 26%, var(--surface)); } }
+.files tbody .c-check input { opacity: 0; }
+.files tbody tr:hover .c-check input, .files tbody tr[aria-selected="true"] .c-check input, .files tbody .c-check input:focus-visible, .files.many .c-check input { opacity: 1; }
+.file { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.file .tile { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--sunken); color: var(--muted); flex: none; }
+tr[aria-selected="true"] .tile { background: var(--surface); }
+.file > div { min-width: 0; }
+.file .name, .file .from { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file .name { font-weight: 600; display: flex; }
+.file .name .start { overflow: hidden; text-overflow: ellipsis; white-space: pre; } .file .name .end { flex: none; white-space: pre; }
+.file .from { font-size: 11.5px; color: var(--muted); }
+.status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.status svg { width: 15px; height: 15px; }
+.status.run { color: var(--accent); } .status.ok { color: var(--ok); } .status.bad { color: var(--bad); } .status.warn { color: var(--warn); }
+.prog { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.prog .line { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.prog .line b { font-weight: 600; }
+.bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width .4s linear; }
+.bar.ok i { background: var(--done-bar); } .bar.warn i { background: var(--warn); } .bar.wait i { background: var(--line-strong); }
+.reason { color: var(--bad); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.more { border: 0; background: none; border-radius: 6px; width: 28px; height: 28px; display: inline-grid; place-items: center; color: var(--muted); }
+.more:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.empty { padding: 56px 24px; text-align: center; color: var(--muted); }
+.empty b { display: block; color: var(--fg); font-size: 15px; margin-bottom: 4px; }
+.empty .btn { margin-top: 12px; }
+
+/* As the window narrows, the least needed columns leave first; the details panel still has their values. */
+@container win (max-width: 1080px) { .c-left { display: none; } }
+@container win (max-width: 1000px) { .c-speed { display: none; } .c-added { width: 118px; } }
+@container win (max-width: 860px) { .c-added { display: none; } .shell { grid-template-columns: 184px minmax(0, 1fr); } .picked { display: none; } }
+@container win (max-width: 720px) { .c-size { display: none; } .c-progress { width: 112px; } .c-status { width: 116px; } .files .tile { display: none; } .files tr.nested td .file { padding-left: 24px; } .toolbar .sep { margin: 0 2px; } .tool { width: 28px; } }
+
+/* ---------- Details ---------- */
+.details { border-top: 1px solid var(--line); max-height: 44%; flex: none; display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+.details header { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; }
+.details h2 { font-size: 13px; font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.details .body { overflow: auto; padding: 0 16px 14px; scrollbar-width: thin; }
+.segs { display: flex; gap: 2px; margin: 2px 0 12px; }
+.segs div { height: 8px; background: var(--track); border-radius: 2px; overflow: hidden; }
+.segs i { display: block; height: 100%; background: var(--accent); }
+.segs.ok i { background: var(--done-bar); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 28px; margin: 0; }
+.facts div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+.facts .wide { grid-column: 1 / -1; }
+.facts dt { color: var(--muted); } .facts dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; user-select: text; }
+.problem { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; padding: 8px 12px; border-radius: 6px; color: var(--bad); background: color-mix(in srgb, var(--bad) 9%, transparent); }
+.problem span { flex: 1 1 240px; }
+@container win (max-width: 860px) { .facts { grid-template-columns: 1fr; } }
+
+/* ---------- Status bar ---------- */
+.statusbar { display: flex; align-items: center; gap: 16px; padding: 6px 18px 8px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.statusbar span { display: inline-flex; align-items: center; gap: 6px; }
+.statusbar strong { color: var(--accent); font-weight: 600; }
+@container win (max-width: 860px) { .statusbar .opt { display: none; } }
+
+/* ---------- Menu, dialog, message ---------- */
+.menu { position: fixed; z-index: 20; min-width: 208px; padding: 5px; border-radius: 8px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: 5px; background: none; text-align: left; }
+.menu button svg { color: var(--muted); }
+.menu button:hover, .menu button:focus { background: var(--select); outline: 0; }
+.menu button.danger, .menu button.danger svg { color: var(--bad); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 4px; }
+dialog { border: 0; border-radius: 10px; padding: 20px; width: min(440px, 92vw); background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgb(10 16 28 / 45%); }
+dialog h2 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+dialog p { color: var(--muted); overflow-wrap: anywhere; }
+dialog .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.toast { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10; padding: 8px 14px; border-radius: 8px; background: var(--fg); color: var(--surface); box-shadow: var(--shadow); max-width: 90%; }
+
+/* ---------- Review log and Settings: the same contents in the new look ---------- */
+.page { overflow: auto; padding: 14px 16px; flex: 1; }
+.page > h1 { font-size: 18px; font-weight: 600; }
+.page > .sub { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+.row-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.field { border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); height: 28px; padding: 0 8px; min-width: 0; }
+.review { width: 100%; border-collapse: collapse; margin-top: 6px; }
+.review th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.review td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.review .field { width: 100%; }
+.review small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; overflow-wrap: anywhere; }
+.form { max-width: 760px; }
+.form h2 { font-size: 14px; font-weight: 600; margin: 24px 0 4px; }
+.form .intro { margin-bottom: 8px; }
+.form h3 { font-size: 13px; font-weight: 600; margin: 0; }
+.form code { font: 12.5px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.form textarea.field { height: auto; padding: 6px 8px; font: 12.5px ui-monospace, Consolas, monospace; resize: vertical; }
+.form .save { margin: 12px 0 0; }
+.own-id { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .own-id code { user-select: all; }
+.activity-head { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; }
+.activity-box { overflow-x: auto; } .form .review td { padding: 5px 8px; } .refused { color: var(--bad); }
+.places { margin: 0; } .places dt { color: var(--muted); margin-top: 8px; } .places dd { margin: 2px 0 0; }
+.form .f { display: grid; grid-template-columns: minmax(150px, 240px) 1fr; gap: 4px 16px; padding: 9px 0; border-top: 1px solid var(--line); align-items: start; }
+.form .f .field { width: 100%; max-width: 400px; }
+.form .f small { display: block; color: var(--muted); margin-top: 3px; } .form .f small.good { color: var(--ok); }
+.form .f label { padding-top: 4px; }
+.form .f input[type="checkbox"] { margin-top: 6px; }
+.new { color: var(--accent); font-size: 11px; font-weight: 600; margin-left: 6px; }
+
+@media (prefers-reduced-motion: reduce) { .bar i, .fold svg { transition: none; } .files tr.flash td { animation: none; } }
+</style>
+</head>
+<body>
+
+<div id="mockbar">
+  <b>Mockup controls</b>
+  <label>Theme <select id="mTheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Window <select id="mSize"><option value="1180x740">1180 × 740 (proposed size)</option><option value="960x640">960 × 640 (today's size)</option><option value="680x520">680 × 520 (smallest)</option><option value="fill">Fill this page</option></select></label>
+  <label>Data <select id="mData"><option value="full">Sample downloads</option><option value="none">Empty list</option></select></label>
+  <span>This dark strip isn't part of the app. Everything below it works with made-up data.</span>
+</div>
+
+<div id="stage"><div id="window">
+  <div class="titlebar" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#2563eb"/><path d="M12 5v9m-4-4 4 4 4-4M6 18h12" fill="none" stroke="#fff" stroke-width="2.4"/></svg>HubDownload<span class="spacer"></span><i>–</i><i>□</i><i>✕</i></div>
+  <div class="shell">
+    <nav class="panel side" aria-label="Views and pages">
+      <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="5" fill="#2563eb"/><path d="M12 5v9m-4-4 4 4 4-4M6 18h12" fill="none" stroke="#fff" stroke-width="2.2"/></svg>HubDownload</div>
+      <div class="side-scroll" id="views"></div>
+      <div class="side-foot" id="pages"></div>
+    </nav>
+    <main class="panel" id="main"></main>
+  </div>
+  <footer class="statusbar" id="statusbar"></footer>
+</div></div>
+<dialog id="dialog" aria-labelledby="dlgTitle"><h2 id="dlgTitle"></h2><p id="dlgText"></p><div class="buttons"><button class="btn" id="dlgNo">Cancel</button><button class="btn kill" id="dlgYes"></button></div></dialog>
+
+<script>
+'use strict';
+// ---------- Icons ----------
+const ICONS = {
+  all: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.5L16 9.5"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.3v.1"/>', down: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v8.5m-3.5-3.5L12 16l3.5-3.5"/>',
+  hold: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>', stop: '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>', join: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8m-2.5-2.5L16 12l-2.5 2.5"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>', music: '<circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>', program: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  zip: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>', image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5-5 3.5 3.5L16 13l4.5 4.5"/>',
+  other: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  log: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>', gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  play: '<path d="M8 5.5v13l10-6.5z"/>', pause: '<path d="M9 6v12M15 6v12"/>', cancel: '<path d="m7 7 10 10M17 7 7 17"/>', retry: '<path d="M19 12a7 7 0 1 1-2.2-5.1L19 9M19 4.5V9h-4.5"/>',
+  open: '<path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>', folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  remove: '<path d="M4 6h16M4 12h8M4 18h8M15.5 12.5l5 5m0-5-5 5"/>', trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.5h6.4a1.5 1.5 0 0 0 1.5-1.5l.8-12M10 11v5.5M14 11v5.5"/>',
+  panel: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 14h18"/>', search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', more: '<path d="M6 12h.1M12 12h.1M18 12h.1" stroke-width="2.6"/>',
+  stack: '<path d="m12 3 9 4.5-9 4.5-9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.500 12 21l9-4.500"/>', fold: '<path d="m9 5 7 7-7 7"/>', widths: '<path d="M12 4v16M8 9l-3 3 3 3M16 9l3 3-3 3"/>', report: '<path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/>',
+  arrow: '<path d="M12 5v14m-5-5 5 5 5-5"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18"/>',
+};
+const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const getElement = (id) => document.getElementById(id);
+
+// ---------- Sample data ----------
+const KB = 1024, MB = KB * KB, GB = MB * KB;
+const CATEGORIES = { video: 'Video', music: 'Music', doc: 'Documents', program: 'Programs', zip: 'Compressed', image: 'Images', other: 'Other' };
+const EXTENSIONS = { mp4: 'video', mkv: 'video', webm: 'video', mp3: 'music', flac: 'music', m4a: 'music', pdf: 'doc', docx: 'doc', exe: 'program', msi: 'program', zip: 'zip', '7z': 'zip', jpg: 'image', png: 'image', webp: 'image' };
+const categoryOf = (name) => EXTENSIONS[name.split('.').pop().toLowerCase()] || 'other';
+const minutesAgo = (n) => Date.now() - n * 60000;
+let batches = [], files = [];
+function makeSample() {
+  batches = []; files = [];
+  const add = (name, site, ago, list, extra = {}) => {
+    const b = { id: `b${batches.length}`, name, at: minutesAgo(ago), ...extra };
+    batches.push(b);
+    list.forEach(([fileName, size, state = 'done', got = 1, more = {}], k) => files.push({
+      id: `${b.id}-${k}`, batch: b, name: fileName, size, state, received: state === 'done' ? size : size * got, site, category: categoryOf(fileName),
+      at: b.at - k, finished: state === 'done' ? b.at + 60000 * (k + 1) : 0, speed: (more.base || 0) * MB, connections: 4, attempts: 1, error: '', ...more }));
+  };
+  add('Lecture recordings, week 12: distributed systems, all camera angles with slides and reading notes', 'media.example.edu', 4, [
+    ['distributed-systems-12a.mp4', 1.4 * GB, 'downloading', .62, { base: 9.4 }], ['distributed-systems-12b.mp4', 1.1 * GB, 'downloading', .18, { base: 7.1 }],
+    ['slides-week-12.pdf', 8.7 * MB], ['distributed-systems-12c.mkv', 890 * MB, 'queued', 0], ['reading-notes-12.docx', 420 * KB, 'queued', 0]]);
+  add('', 'cdn.example.org', 38, [
+    ['interview-full-cut.mkv', 2.2 * GB, 'paused', .44], ['interview-audio.flac', 312 * MB],
+    ['interview-captions.vtt', 96 * KB, 'failed', 0, { error: '403 Forbidden: the server refused the link. It may have expired.', attempts: 3 }]]);
+  add('Photo archive', 'photos.example.net', 130, [
+    ['harbour-dawn.jpg', 6.1 * MB], ['harbour-noon.jpg', 5.4 * MB], ['contact-sheet.png', 12.8 * MB], ['raw-files.7z', 840 * MB],
+    ['members-only-print.webp', 3 * MB, 'failed', 0, { error: "This file needs the site's cookies, and Chrome has none for it.", cookies: true }]]);
+  add('Tools for the new laptop', 'downloads.example.com', 60 * 20, [['node-v24.18.0-x64.msi', 31.2 * MB], ['editor-setup-1.112.0.exe', 112 * MB], ['fonts-pack.zip', 48 * MB, 'canceled', 0]]);
+  for (let p = 12; p >= 1; p--) add(`127.0.0.1:8765 page ${p}/12`, '127.0.0.1:8765', 60 * 26 + (12 - p) * 3, [[`clip_${String(p * 2).padStart(2, '0')}.mp4`, 256 * KB], [`clip_${String(p * 2 + 1).padStart(2, '0')}.mp4`, 256 * KB]]);
+  add('Podcast back catalogue', 'audio.example.fm', 60 * 24 * 5, Array.from({ length: 8 }, (_, k) => [`episode-${48 - k}.mp3`, (52 + k * 3) * MB]));
+  add('Course handouts', 'media.example.edu', 60 * 24 * 12, [['syllabus.pdf', 340 * KB], ['lab-data.zip', 220 * MB], ['sensor-log.bin', 64 * MB], ['a-very-long-file-name-that-a-website-made-up-from-the-title-of-the-page-2026-final-v3.pdf', 2.4 * MB]]);
+}
+
+// ---------- Rules ----------
+const STATES = {
+  downloading: ['Downloading', 'run', 'down'], queued: ['Queued', '', 'clock'], paused: ['Paused', 'warn', 'hold'], joining: ['Joining', 'run', 'join'],
+  done: ['Done', 'ok', 'check'], failed: ['Failed', 'bad', 'alert'], canceled: ['Canceled', '', 'stop'],
+};
+const isFailed = (f) => f.state === 'failed' || f.state === 'canceled';
+const isActive = (f) => f.state !== 'done' && !isFailed(f);
+const GROUPS = { all: () => true, active: isActive, done: (f) => f.state === 'done', failed: isFailed };
+const VIEWS = { all: ['All Downloads', 'all', GROUPS.all], unfinished: ['Unfinished', 'clock', isActive], finished: ['Finished', 'check', GROUPS.done], failed: ['Failed', 'alert', isFailed], batches: ['Batches', 'stack', () => true] };
+const RANGES = { today: ['Today', 1], week: ['Last 7 days', 7], month: ['Last 30 days', 30], any: ['All time', 1e5] };
+// A batch drawn as a row: its files added together, under the same field names, so sorting and the columns are shared.
+function batchRow(b) {
+  const list = files.filter((f) => f.batch === b), sum = (get) => list.reduce((n, f) => n + get(f), 0), count = (test) => list.filter(test).length;
+  const done = count(GROUPS.done), failed = count((f) => f.state === 'failed'), canceled = count((f) => f.state === 'canceled');
+  const state = ['downloading', 'joining', 'queued', 'paused', 'failed', 'canceled'].find((s) => list.some((f) => f.state === s)) || 'done';
+  const label = state === 'failed' ? `${failed} failed` : state === 'canceled' ? `${canceled} canceled` : STATES[state][0];
+  const site = [...new Set(list.map((f) => f.site))].join(', ');
+  return { id: b.id, isBatch: true, batch: b, list, name: batchName(b), site, size: sum((f) => f.size), received: sum((f) => f.received), speed: sum((f) => f.speed), at: b.at, state, label, done, failed, canceled };
+}
+const BATCH_GROUPS = { all: () => true, active: (r) => r.list.some(isActive), done: (r) => r.done === r.list.length, failed: (r) => r.list.some(isFailed) };
+const batchName = (b) => b.name || `Batch, ${formatDate(b.at)}`;
+
+const formatSize = (n) => n >= GB ? `${(n / GB).toFixed(n >= 10 * GB ? 0 : 1)} GB` : n >= MB ? `${(n / MB).toFixed(n >= 100 * MB ? 0 : 1)} MB` : `${Math.round(n / KB)} KB`;
+function formatLeft(s) { s = Math.round(s); return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`; }
+function formatDate(t) {
+  const d = new Date(t), day = new Date(); day.setHours(0, 0, 0, 0);
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  if (t >= day.getTime()) return `Today ${time}`;
+  if (t >= day.getTime() - 864e5) return `Yesterday ${time}`;
+  return d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ---------- State ----------
+const ui = { page: 'downloads', view: 'all', group: 'all', range: 'week', query: '', sort: 'added', desc: true, selected: new Set(), anchor: '', details: false, open: new Set(), widths: null };
+const viewTest = (view) => VIEWS[view] ? VIEWS[view][2] : (f) => f.category === view.slice(4);
+const viewTitle = () => VIEWS[ui.view]?.[0] || (CATEGORIES[ui.view.slice(4)]);
+const isBatches = () => ui.view === 'batches';
+const hasTabs = () => !VIEWS[ui.view] || ui.view === 'all' || isBatches();
+const isInRange = (f) => { const d = new Date(); d.setHours(0, 0, 0, 0); return f.finished >= d.getTime() - (RANGES[ui.range][1] - 1) * 864e5; };
+const inView = () => files.filter((f) => viewTest(ui.view)(f) && (ui.view !== 'finished' || isInRange(f)));
+const SORTS = { name: (f) => f.name.toLowerCase(), size: (f) => f.size, status: (f) => STATES[f.state][0], progress: (f) => f.received / f.size, speed: (f) => f.speed, left: (f) => f.speed ? (f.size - f.received) / f.speed : Infinity, added: (f) => ui.view === 'finished' ? f.finished : f.at };
+const compareRows = (a, b) => { const x = SORTS[ui.sort](a), y = SORTS[ui.sort](b); return (x < y ? -1 : x > y ? 1 : 0) * (ui.desc ? -1 : 1); };
+// What the table lists, in order: files, or batches with the files of the unfolded ones under them.
+function shownRows() {
+  const words = ui.query.trim().toLowerCase(), has = (...texts) => !words || texts.join(' ').toLowerCase().includes(words);
+  if (!isBatches()) return inView().filter((f) => (!hasTabs() || GROUPS[ui.group](f)) && has(f.name, f.site, batchName(f.batch))).sort(compareRows);
+  return batches.map(batchRow).filter((r) => BATCH_GROUPS[ui.group](r) && has(r.name, r.site, ...r.list.map((f) => f.name))).sort(compareRows)
+    .flatMap((r) => ui.open.has(r.id) ? [r, ...r.list] : [r]);
+}
+const selectedRows = () => shownRows().filter((r) => ui.selected.has(r.id));
+const selectedFiles = () => [...new Set(selectedRows().flatMap((r) => r.list || [r]))]; // a batch stands for its files
+
+// ---------- Actions ----------
+const ACTIONS = {
+  resume: ['Resume', 'play', (f) => f.state === 'paused', (f) => { f.state = 'queued'; }],
+  pause: ['Pause', 'pause', (f) => f.state === 'downloading' || f.state === 'queued', (f) => { f.state = 'paused'; f.speed = 0; }],
+  cancel: ['Cancel', 'cancel', isActive, (f) => { f.state = 'canceled'; f.speed = 0; f.received = 0; }],
+  retry: ['Retry', 'retry', isFailed, (f) => { f.state = 'queued'; f.error = ''; f.cookies = false; f.attempts++; }],
+  open: ['Open', 'open', GROUPS.done, (f) => say(`The app would open ${f.name}.`), 1],
+  reveal: ['Show in folder', 'folder', GROUPS.done, (f) => say(`Explorer would open on ${f.name}.`), 1],
+  remove: ['Remove from list', 'remove', () => true],
+  trash: ['Delete file…', 'trash', GROUPS.done],
+};
+const drop = (list) => { const ids = new Set(list.map((f) => f.id)); files = files.filter((f) => !ids.has(f.id)); ui.selected.clear(); batches = batches.filter((b) => files.some((f) => f.batch === b)); };
+const countText = (n) => `${n} file${n === 1 ? '' : 's'}`;
+function runAction(name, list) {
+  const [, , can, act, most] = ACTIONS[name];
+  list = list.filter(can);
+  if (!list.length) return;
+  if (name === 'trash') {
+    return ask(list.length === 1 ? 'Delete this file?' : `Delete ${countText(list.length)}?`, `${list.length === 1 ? list[0].name : countText(list.length)} will move to the Recycle Bin and leave this list. You can restore ${list.length === 1 ? 'it' : 'them'} from the bin.`, 'Move to Recycle Bin', () => { drop(list); say(`Moved ${countText(list.length)} to the Recycle Bin.`); });
+  }
+  if (name === 'remove') {
+    const busy = list.filter(isActive);
+    const go = () => { drop(list); say(`Removed ${countText(list.length)} from the list. Finished files are still on disk.`); };
+    return busy.length ? ask('Remove unfinished downloads?', `${countText(busy.length)} ${busy.length === 1 ? "isn't" : "aren't"} finished. Removing stops the download and deletes what was downloaded so far.`, 'Remove', go) : (go(), draw());
+  }
+  if (most && list.length > most) return say(`Select one file to ${ACTIONS[name][0].toLowerCase()}.`);
+  list.forEach(act); draw();
+}
+function ask(title, text, yes, then) {
+  getElement('dlgTitle').textContent = title; getElement('dlgText').textContent = text; getElement('dlgYes').textContent = yes;
+  getElement('dlgYes').onclick = () => { dialog.close(); then(); draw(); };
+  getElement('dlgNo').onclick = () => dialog.close();
+  dialog.showModal(); getElement('dlgNo').focus();
+}
+const dialog = getElement('dialog');
+let toastTimer;
+function say(text) {
+  getElement('main').querySelector('.toast')?.remove();
+  const t = document.createElement('div'); t.className = 'toast'; t.role = 'status'; t.textContent = text;
+  getElement('main').append(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 4000);
+}
+
+// ---------- Drawing ----------
+// A long name is shortened in its middle: the end (an episode number, the extension) tells files apart.
+// Rewrites a part only when its markup changed, so a live number never takes away a click, the focus or the scroll.
+const drawn = new WeakMap();
+function put(node, html) { if (drawn.get(node) !== html) { node.innerHTML = html; drawn.set(node, html); } }
+
+function drawSidebar() {
+  const nav = (view, label, iconName, n, bad) => `<button class="nav" data-view="${view}" ${ui.page === 'downloads' && ui.view === view ? 'aria-current="page"' : ''}>${icon(iconName)}<span class="label">${label}</span><span class="count ${bad && n ? 'bad' : ''}">${n || ''}</span></button>`;
+  let html = Object.entries(VIEWS).map(([k, [label, i, test]]) => nav(k, label, i, k === 'batches' ? batches.length : files.filter(test).length, k === 'failed')).join('');
+  html += '<h2>Categories</h2>' + Object.entries(CATEGORIES).map(([k, label]) => nav(`cat:${k}`, label, k, files.filter((f) => f.category === k).length)).join('');
+  put(getElement('views'), html);
+  put(getElement('pages'), [['review', 'Review log', 'log'], ['settings', 'Settings', 'gear']].map(([p, label, i]) => `<button class="nav" data-page="${p}" ${ui.page === p ? 'aria-current="page"' : ''}>${icon(i)}<span class="label">${label}</span></button>`).join(''));
+}
+
+const COLUMNS = [['name', 'Name', 'c-name'], ['size', 'Size', 'num c-size'], ['status', 'Status', 'c-status'], ['progress', 'Progress', 'c-progress'], ['speed', 'Speed', 'num c-speed'], ['left', 'Time left', 'num c-left'], ['added', 'Added', 'num c-added']];
+function buildDownloads() {
+  const tool = (a) => `<button class="tool ${a === 'trash' ? 'danger' : ''}" data-action="${a}" title="${ACTIONS[a][0]}" aria-label="${ACTIONS[a][0]}">${icon(ACTIONS[a][1])}</button>`;
+  getElement('main').innerHTML = `
+    <div class="toolbar" role="toolbar" aria-label="Selected files">
+      ${['resume', 'pause', 'cancel', 'retry'].map(tool).join('')}<span class="sep"></span>${['open', 'reveal'].map(tool).join('')}<span class="sep"></span>${['remove', 'trash'].map(tool).join('')}<span class="sep"></span>
+      <button class="tool" id="detailsButton" title="Details" aria-label="Details">${icon('panel')}</button>
+      <span class="picked" id="picked" role="status"></span><span class="spacer"></span>
+      <div class="search">${icon('search')}<input type="search" id="search" placeholder="Search downloads" aria-label="Search downloads" value="${escapeHtml(ui.query)}"></div>
+    </div>
+    <div class="head"><div class="titles"><h1 id="title"></h1><div class="sub" id="sub"></div></div><div class="head-actions" id="batchActions"></div><div id="narrow"></div></div>
+    <div class="table-wrap"><table class="files" id="table" aria-multiselectable="true"><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table><div id="empty"></div></div><div id="guide" hidden></div>
+    <section class="details" id="details" aria-label="Details" hidden></section>`;
+  getElement('search').oninput = (e) => { ui.query = e.target.value; draw(); };
+}
+
+const cellStatus = (f) => { const [label, tone, i] = STATES[f.state]; return `<span class="status ${tone}">${icon(i)}${label}</span>`; };
+function cellProgress(f) {
+  if (f.state === 'failed') return `<div class="reason" title="${escapeHtml(f.error)}">${escapeHtml(f.error)}</div>`;
+  if (f.state === 'canceled') return '<span class="muted">–</span>';
+  const p = f.received / f.size * 100, tone = { done: 'ok', paused: 'warn', queued: 'wait' }[f.state] || '';
+  const text = f.state === 'done' ? '' : `<div class="line"><b>${p.toFixed(p >= 100 ? 0 : 1)}%</b><span class="muted">${formatSize(f.received)}</span></div>`;
+  return `<div class="prog">${text}<div class="bar ${tone}"><i style="width:${p.toFixed(1)}%"></i></div></div>`;
+}
+function batchProgress(r) {
+  const total = r.list.length, moving = r.list.some(isActive);
+  if (r.done === total) return '<div class="prog"><div class="bar ok"><i style="width:100%"></i></div></div>';
+  const p = moving ? r.received / r.size * 100 : r.done / total * 100;
+  return `<div class="prog"><div class="line"><b>${r.done} of ${total} done</b><span class="muted">${moving ? `${Math.min(99, Math.floor(p))}%` : ''}</span></div><div class="bar ${moving ? (r.state === 'paused' ? 'warn' : '') : 'ok'}"><i style="width:${p.toFixed(1)}%"></i></div></div>`;
+}
+const leftText = (f) => f.speed > 0 ? formatLeft((f.size - f.received) / f.speed) : '';
+const cellMarkup = (cells) => cells.map(([c, html]) => `<td class="${c}">${html}</td>`).join('');
+function nameCell(f) {
+  const name = escapeHtml(f.name);
+  if (f.isBatch) {
+    const cutAt = f.name.length > 24 ? -10 : f.name.length; // a short name just ends in an ellipsis
+    const from = [f.site, countText(f.list.length), f.failed && `${f.failed} failed`, f.canceled && `${f.canceled} canceled`].filter(Boolean).join(' · ');
+    return `<div class="file"><button class="fold" tabindex="-1" aria-label="Show or hide the files of ${name}">${icon('fold')}</button><span class="tile">${icon('stack')}</span><div><span class="name" title="${name}"><span class="start">${escapeHtml(f.name.slice(0, cutAt))}</span><span class="end">${escapeHtml(f.name.slice(cutAt))}</span></span><span class="from">${escapeHtml(from)}</span></div></div>`;
+  }
+  const from = isBatches() || !f.batch.name ? f.site : `${f.site} · ${f.batch.name.startsWith(f.site) ? f.batch.name.slice(f.site.length + 1) : f.batch.name}`;
+  return `<div class="file"><span class="tile" title="${CATEGORIES[f.category]}">${icon(f.category)}</span><div><span class="name" title="${name}"><span class="start">${escapeHtml(f.name.slice(0, -9))}</span><span class="end">${escapeHtml(f.name.slice(-9))}</span></span><span class="from" title="${escapeHtml(from)}">${escapeHtml(from)}</span></div></div>`;
+}
+function rowCells(f) {
+  const status = f.isBatch ? `<span class="status ${STATES[f.state][1]}">${icon(STATES[f.state][2])}${f.label}</span>` : cellStatus(f);
+  return [['c-check', `<input type="checkbox" tabindex="-1" aria-label="Select ${escapeHtml(f.name)}" ${ui.selected.has(f.id) ? 'checked' : ''}>`],
+    ['c-name', nameCell(f)], ['num c-size', formatSize(f.size)], ['c-status', status], ['c-progress', f.isBatch ? batchProgress(f) : cellProgress(f)],
+    ['num c-speed', f.speed > 0 ? `${formatSize(f.speed)}/s` : ''], ['num c-left', leftText(f)], ['num c-added', formatDate(ui.view === 'finished' ? f.finished : f.at)], ['c-fill', ''],
+    ['num c-more', `<button class="more" tabindex="-1" aria-label="More for ${escapeHtml(f.name)}">${icon('more')}</button>`]];
+}
+
+// ---------- Column widths ----------
+// Until you drag one, the name column takes the free space. The first drag fixes every column where it stands, so a
+// border follows the pointer and no other column moves; when they don't fit, the table scrolls sideways.
+const MIN_WIDTH = { name: 140, size: 56, status: 70, progress: 80, speed: 60, left: 60, added: 70 };
+const headOf = (key) => getElement('heads').querySelector(`th[data-column="${key}"]`);
+function applyWidths() {
+  const table = getElement('table');
+  let sum = 34 + 40;
+  for (const [key] of COLUMNS) {
+    const th = headOf(key);
+    th.style.width = ui.widths ? `${ui.widths[key]}px` : '';
+    if (ui.widths && getComputedStyle(th).display !== 'none') sum += ui.widths[key];
+  }
+  headOf('fill').style.width = ui.widths ? 'auto' : '';
+  table.style.width = ui.widths ? `max(100%, ${sum}px)` : '';
+}
+function setWidth(key, px) {
+  if (!ui.widths) {
+    const defaults = { size: 74, status: 114, progress: 136, speed: 80, left: 74, added: 122 };
+    ui.widths = Object.fromEntries(COLUMNS.map(([k]) => [k, headOf(k).offsetWidth || defaults[k]])); // 0: hidden in a narrow window
+  }
+  ui.widths[key] = Math.round(Math.max(MIN_WIDTH[key], Math.min(1200, px)));
+  applyWidths();
+}
+// The width that shows everything in a column, for a double click on its border.
+function fitWidth(key) {
+  const at = COLUMNS.findIndex(([k]) => k === key) + 1, range = document.createRange();
+  const textWidth = (node) => { range.selectNodeContents(node); return range.getBoundingClientRect().width; };
+  const widths = [...getElement('rows').children].map((row) => {
+    const cell = row.cells[at];
+    if (key === 'name') {
+      const box = cell.querySelector('.file'), start = cell.querySelector('.start'), end = cell.querySelector('.end');
+      const before = box.lastElementChild.getBoundingClientRect().left - cell.getBoundingClientRect().left;
+      return before + Math.max(textWidth(start) + (end ? textWidth(end) : 0), textWidth(cell.querySelector('.from'))) + 10;
+    }
+    if (key === 'progress') return cell.querySelector('.reason') ? textWidth(cell.querySelector('.reason')) + 18 : 136;
+    return textWidth(cell) + 18;
+  });
+  return Math.ceil(Math.max(textWidth(headOf(key).querySelector('button')) + 22, ...widths));
+}
+function moveGuide(key) {
+  const guide = getElement('guide'), main = getElement('main').getBoundingClientRect(), th = headOf(key).getBoundingClientRect();
+  guide.hidden = false; guide.style.left = `${th.right - main.left - 2}px`; guide.style.top = `${th.top - main.top}px`;
+}
+document.addEventListener('pointerdown', (e) => {
+  const grip = e.target.closest('.grip'); if (!grip || e.button) return;
+  e.preventDefault(); closeMenu();
+  const key = grip.dataset.resize, from = e.clientX, width = headOf(key).offsetWidth, wrap = document.querySelector('.table-wrap'), scrolled = wrap.scrollLeft;
+  let x = from, timer = 0;
+  const follow = () => { setWidth(key, width + x - from + wrap.scrollLeft - scrolled); moveGuide(key); };
+  const move = (ev) => { if (Math.abs(ev.clientX - from) < 3 && !timer) return; x = ev.clientX; follow(); // past the edge, the table scrolls along
+    timer ||= setInterval(() => { const box = wrap.getBoundingClientRect(); if (x > box.right - 24) { setWidth(key, width + x - from + wrap.scrollLeft - scrolled + 14); wrap.scrollLeft += 14; follow(); } }, 30); };
+  const end = () => { clearInterval(timer); document.body.classList.remove('resizing'); getElement('guide').hidden = true; headOf(key).querySelector('.grip').classList.remove('on'); grip.removeEventListener('pointermove', move); };
+  grip.setPointerCapture(e.pointerId); grip.classList.add('on'); document.body.classList.add('resizing');
+  grip.addEventListener('pointermove', move);
+  grip.addEventListener('lostpointercapture', end, { once: true });
+});
+const resetWidths = () => { ui.widths = null; applyWidths(); };
+new ResizeObserver(() => { if (ui.widths && getElement('heads')?.firstChild) applyWidths(); }).observe(getElement('window'));
+
+function drawDownloads() {
+  if (!getElement('rows')) buildDownloads();
+  const base = inView(), list = shownRows(), active = base.filter((f) => f.state === 'downloading').length;
+  for (const id of [...ui.selected]) if (!list.some((f) => f.id === id)) ui.selected.delete(id); // never act on a file you can't see
+  const chosen = selectedRows(), chosenFiles = selectedFiles();
+  getElement('title').textContent = viewTitle();
+  getElement('sub').textContent = [isBatches() && `${batches.length} batch${batches.length === 1 ? '' : 'es'}`, countText(base.length), active && `${active} downloading`, `${formatSize(base.reduce((n, f) => n + f.size, 0))} total`].filter(Boolean).join(' · ');
+  put(getElement('batchActions'), isBatches() && batches.length ? '<button class="btn" data-fold-all="open">Unfold all</button><button class="btn" data-fold-all="close">Fold all</button>' : '');
+  const rows = isBatches() ? batches.map(batchRow) : base, groups = isBatches() ? BATCH_GROUPS : GROUPS;
+  put(getElement('narrow'), ui.view === 'finished'
+    ? `<div class="head-actions"><select class="select" id="range" aria-label="Finished">${Object.entries(RANGES).map(([k, [label]]) => `<option value="${k}" ${k === ui.range ? 'selected' : ''}>${label}</option>`).join('')}</select><button class="btn danger" id="clearHistory" ${base.length ? '' : 'disabled'}>Clear history…</button></div>`
+    : !hasTabs() ? '' : `<div class="tabs" role="group" aria-label="Show">${[['all', 'All'], ['active', 'Active'], ['done', 'Done'], ['failed', 'Failed']].map(([k, label]) => `<button data-group="${k}" aria-pressed="${ui.group === k}">${label}<span>${rows.filter(groups[k]).length}</span></button>`).join('')}</div>`);
+  put(getElement('heads'), `<th class="c-check"><input type="checkbox" id="pickAll" aria-label="Select all shown"></th>${COLUMNS.map(([k, label, c]) => `<th class="${c}" data-column="${k}" aria-sort="${ui.sort === k ? (ui.desc ? 'descending' : 'ascending') : 'none'}"><button data-sort="${k}">${k === 'added' && ui.view === 'finished' ? 'Finished' : label}${icon('arrow')}</button><span class="grip" data-resize="${k}" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Width of ${label}" title="Drag to resize. Double-click to fit the text."></span></th>`).join('')}<th class="c-fill" data-column="fill"></th><th class="c-more"></th>`);
+  applyWidths();
+  const pickAll = getElement('pickAll'); pickAll.checked = list.length > 0 && chosen.length === list.length; pickAll.indeterminate = chosen.length > 0 && chosen.length < list.length;
+  getElement('table').classList.toggle('many', chosen.length > 1);
+  getElement('table').hidden = !list.length; getElement('table').setAttribute('role', isBatches() ? 'treegrid' : 'grid');
+
+  // Rows are kept and reordered; only a cell whose text changed is written.
+  const body = getElement('rows'), have = new Map([...body.children].map((r) => [r.dataset.id, r]));
+  const focusId = chosen.length ? (ui.selected.has(ui.anchor) ? ui.anchor : chosen[0].id) : list[0]?.id;
+  list.forEach((f, at) => {
+    let row = have.get(f.id); have.delete(f.id);
+    const cells = rowCells(f);
+    if (!row) { row = document.createElement('tr'); row.dataset.id = f.id; row.innerHTML = cellMarkup(cells.map(([c]) => [c, ''])); }
+    cells.forEach(([, html], k) => put(row.cells[k], html));
+    row.setAttribute('aria-selected', ui.selected.has(f.id)); row.classList.toggle('nested', isBatches() && !f.isBatch);
+    if (f.isBatch) row.setAttribute('aria-expanded', ui.open.has(f.id)); if (isBatches()) row.setAttribute('aria-level', f.isBatch ? 1 : 2); else row.removeAttribute('aria-level'); row.tabIndex = f.id === focusId ? 0 : -1;
+    const box = row.cells[0].firstChild; box.checked = ui.selected.has(f.id);
+    if (body.children[at] !== row) body.insertBefore(row, body.children[at] || null);
+  });
+  for (const row of have.values()) row.remove();
+
+  const why = !files.length ? ['No downloads yet', 'Pick files in the HubDownload popup in Chrome, or download from the Review log.'] : ui.query ? ['Nothing matches your search', `No file, site or batch name here contains “${escapeHtml(ui.query.trim())}”.`, 'Clear search'] : ['Nothing here', { unfinished: 'Every download is finished.', failed: 'No download has failed.', finished: 'No download finished in this time range.', batches: 'No batch is in this tab.' }[ui.view] || 'No file is in this view.'];
+  put(getElement('empty'), list.length ? '' : `<div class="empty" role="status"><b>${why[0]}</b>${why[1]}${why[2] ? `<br><button class="btn" id="clearSearch">${why[2]}</button>` : ''}</div>`);
+  const pickedBatches = chosen.filter((f) => f.isBatch).length;
+  getElement('picked').textContent = pickedBatches ? `${pickedBatches} batch${pickedBatches === 1 ? '' : 'es'}, ${countText(chosenFiles.length)} selected` : chosen.length ? `${chosen.length} selected` : '';
+  for (const b of document.querySelectorAll('.tool[data-action]')) { const [, , can, , most] = ACTIONS[b.dataset.action]; const n = chosenFiles.filter(can).length; b.disabled = !n || (most && (pickedBatches || chosen.length > most)); }
+  getElement('detailsButton').setAttribute('aria-pressed', ui.details);
+  drawDetails(chosen);
+}
+
+const fact = (label, value, wide) => value ? `<div class="${wide ? 'wide' : ''}"><dt>${label}</dt><dd>${value}</dd></div>` : '';
+function drawBatchDetails(r, head, body) {
+  put(head, escapeHtml(r.name));
+  put(body, `<dl class="facts">${fact('Files', `${r.done} of ${r.list.length} done${r.failed ? `, ${r.failed} failed` : ''}${r.canceled ? `, ${r.canceled} canceled` : ''}`)}${fact('Size', `${formatSize(r.received)} of ${formatSize(r.size)}`)}${fact('Added', formatDate(r.at))}${fact('Speed', r.speed > 0 ? `${formatSize(r.speed)}/s, ${leftText(r)} left` : '')}${fact('Site', escapeHtml(r.site))}${fact('Saved to', 'C:\\Users\\you\\Downloads\\HubDownload', 1)}</dl><div class="head-actions" style="margin-top:12px">${r.failed || r.canceled ? '<button class="btn" data-retry>Retry failed</button>' : ''}<button class="btn" data-report>Export report</button></div>`);
+}
+function drawDetails(chosen) {
+  const node = getElement('details'); node.hidden = !ui.details;
+  if (!ui.details) return;
+  if (!node.firstChild) node.innerHTML = `<header><h2></h2><button class="tool" id="closeDetails" aria-label="Close details" title="Close details">${icon('cancel')}</button></header><div class="body"></div>`;
+  const [head, body] = [node.querySelector('h2'), node.querySelector('.body')];
+  if (chosen.length === 1 && chosen[0].isBatch) return drawBatchDetails(chosen[0], head, body);
+  if (chosen.length !== 1) { put(head, chosen.length ? `${chosen.length} rows selected` : 'Details'); return put(body, `<p class="muted">${chosen.length ? `${formatSize(selectedFiles().reduce((n, f) => n + f.size, 0))} together. Select one row to see its details.` : 'Select a file to see its details.'}</p>`); }
+  const f = chosen[0], n = f.connections, done = f.received / f.size;
+  put(head, escapeHtml(f.name));
+  const parts = Array.from({ length: n }, (_, k) => f.state === 'done' ? 1 : Math.max(0, Math.min(1, done + Math.sin(k * 2.1 + 1) * .16 * (done > 0 && done < 1 ? 1 : 0))));
+  const ownFolder = f.batch.name === 'Photo archive' ? 'photo-archive\\' : '';
+  put(body, `${f.error ? `<div class="problem"><span>${escapeHtml(f.error)}</span>${f.cookies ? `<button class="btn" data-open-site>Open ${escapeHtml(f.site)} in Chrome</button>` : ''}<button class="btn" data-retry>Retry</button></div>` : ''}
+    ${isFailed(f) ? '' : `<div class="segs ${f.state === 'done' ? 'ok' : ''}" role="img" aria-label="${n} parts of the file">${parts.map((p) => `<div style="flex:1"><i style="width:${(p * 100).toFixed(1)}%"></i></div>`).join('')}</div>`}
+    <dl class="facts">${fact('Status', `${STATES[f.state][0]}${f.state === 'downloading' ? `, ${n} connections` : ''}`)}${fact('Size', isActive(f) ? `${formatSize(f.received)} of ${formatSize(f.size)}` : formatSize(f.size))}
+    ${fact('Speed', f.speed > 0 ? `${formatSize(f.speed)}/s, ${leftText(f)} left` : '')}${fact('Category', CATEGORIES[f.category])}${fact('Added', formatDate(f.at))}${fact('Finished', f.finished ? formatDate(f.finished) : '')}${fact('Attempts', f.attempts > 1 ? f.attempts : '')}${fact('Batch', escapeHtml(batchName(f.batch)))}
+    ${fact('Saved to', escapeHtml(`C:\\Users\\you\\Downloads\\HubDownload\\${CATEGORIES[f.category]}\\${ownFolder}${f.name}`), 1)}${fact('Address', escapeHtml(`https://${f.site}/files/${f.name}`), 1)}${fact('Found on', escapeHtml(`https://${f.site}/library`), 1)}</dl>`);
+}
+
+function drawReview() {
+  const rows = [['trailer-1080p.mp4', 'video-drafts', 'media.example.edu', 'video', '84.2 MB', 'Today 13:20', 'Fresh'], ['master.m3u8', '', 'stream.example.org', 'HLS', '', 'Today 13:12', 'Fresh'], ['cover.jpg', '', 'photos.example.net', 'image', '1.2 MB', 'Yesterday 21:40', 'Expired']];
+  put(getElement('main'), `<div class="page"><h1>Review log</h1><p class="sub">What log mode kept in Chrome. Give a file a name or a folder, filter, and delete what you don't need.</p>
+    <div class="row-tools"><button class="btn primary">Download selected</button><button class="btn">Export selected</button><label><input type="checkbox" id="creds"> Include credentials</label><span class="spacer"></span><button class="btn">Import JSON…</button></div>
+    <p class="problem" id="credsWarning" hidden><span>The file will hold your cookies for these sites and any login tokens. Anyone who gets it can use your logins. Keep it private, and export without credentials to share a list.</span></p>
+    <div class="row-tools"><select class="select" aria-label="Site"><option>All sites</option></select><select class="select" aria-label="Type"><option>All types</option></select><input class="field" style="flex:1" type="search" placeholder="Filter by name, address, title or folder" aria-label="Filter"><button class="btn danger">Delete selected</button><button class="btn danger">Clear log…</button></div>
+    <table class="review"><thead><tr><th><input type="checkbox" aria-label="Select all"></th><th>Name</th><th>Folder</th><th>Site</th><th>Type</th><th class="num">Size</th><th>Captured</th><th>Expiry</th></tr></thead><tbody>
+    ${rows.map(([n, d, s, t, z, at, e]) => `<tr><td><input type="checkbox" aria-label="Select ${n}" checked></td><td><input class="field" aria-label="Name" value="${n}"><small>https://${s}/${n}</small></td><td><input class="field" aria-label="Folder" value="${d}"></td><td>${s}</td><td>${t}</td><td class="num">${z}</td><td>${at}</td><td><span class="status ${e === 'Fresh' ? 'ok' : 'bad'}">${icon(e === 'Fresh' ? 'check' : 'alert')}${e}</span></td></tr>`).join('')}</tbody></table></div>`);
+}
+// The Settings page: every field of settings_form.js (same names, hints and order) and of settings.html.
+const SETTINGS = [
+  ['Download folder', 'text', 'C:\\Users\\you\\Downloads\\HubDownload', 'A full path. Each batch can choose another.'],
+  ['Sort files into category folders', 'bool', true, 'Saves into Video, Music, Documents, Programs, Compressed, Images or Other inside the download folder. A folder you gave a file goes inside its category: Video\\batch-a\\clip.mp4. Files already downloaded stay where they are.', 'New'],
+  ['Files at a time', 'text', 3, '1 to 64, all sites together'], ['Connections per file', 'text', 4, '1 to 16'], ['Smallest part, bytes', 'text', 1048576, '65536 to 67108864 (64 KiB to 64 MiB)'],
+  ['Idle connections help slow ones', 'bool', true], ['Smallest piece to split off, bytes', 'text', 131072, '32768 to 16777216'],
+  ['Delay between requests to a site, ms: from', 'text', 0, '0 to 600000'], ['to', 'text', 0], ['Requests per minute per site', 'text', 0, '0 means no limit'], ['Retries per part', 'text', 3, '0 to 10'],
+  ['Connect timeout, s', 'text', 15, '1 to 300'], ['Idle read timeout, s', 'text', 30, '1 to 3600: no bytes for this long fails the request'],
+  ['Cookies', 'choice', ['auto: from Chrome when the site asks', 'browser: always from Chrome', 'none']], ['Links that are web pages', 'choice', ['fail', 'find the media in a Chrome tab']],
+  ['Click a page-filling poster once (with Chrome tabs)', 'bool', false],
+  ['Speed limit, MB/s', 'text', '', 'Everything HubDownload downloads, together. Empty: no limit. From 0.0625 (64 KB/s); 1 MB = 1,048,576 bytes.'],
+  ['ffmpeg (for streams)', 'text', '', 'ffmpeg.exe or its folder, a full path. Empty: look for it on PATH.'],
+];
+const OWN_ID = 'ijfonjjlkcfegdmelbfncgbhnoicokkl', CONTROLLER_ID = 'aiebajklkpbfjgiikjmblcdoegkbdgdp';
+let activity = [['14:02:31', 'out', 'aiebajkl…', 'done p2 (2/2): ok · 1 file queued', 'ok'], ['14:02:29', 'in', 'aiebajkl…', 'go p2 (2/2)', 'ok'], ['14:02:24', 'out', 'aiebajkl…', 'done p1 (1/2): ok · 2 files queued', 'ok'], ['14:02:21', 'in', 'aiebajkl…', 'go p1 (1/2)', 'ok'], ['14:02:20', 'in', 'aiebajkl…', 'hello', 'ok'], ['13:58:07', 'in', 'ponmlkjihgfedcbaponmlkjihgfedcba', 'hello', 'not_allowed']];
+function drawSettings() {
+  const field = (label, control, hint = '', id = '') => `<div class="f"><label ${id ? `for="${id}"` : ''}>${label}</label><div>${control}${hint ? `<small>${hint}</small>` : ''}</div></div>`;
+  const rows = SETTINGS.map(([label, kind, value, hint, badge], k) => field(label + (badge ? `<span class="new">${badge}</span>` : ''),
+    kind === 'bool' ? `<input type="checkbox" id="set${k}" ${value ? 'checked' : ''}>` : kind === 'choice' ? `<select class="field" id="set${k}">${value.map((v) => `<option>${v}</option>`).join('')}</select>` : `<input class="field" id="set${k}" value="${value}">`,
+    label.startsWith('ffmpeg') ? `${hint}</small><small class="good">Found: ffmpeg 9.0.1` : hint, `set${k}`)).join('');
+  const buttons = '<div class="row-tools save"><button class="btn primary" disabled>Save</button><button class="btn" type="reset" disabled>Undo changes</button><span class="muted" role="status"></span></div>';
+  put(getElement('main'), `<div class="page"><h1>Settings</h1>
+    <form class="form" data-saved="Saved. New batches start from these; the speed limit applies at once."><h2>Download defaults</h2><p class="muted intro">The defaults every new batch starts from. A batch can change them for itself in the Download dialog. The engine checks every value.</p>${rows}${buttons}</form>
+    <form class="form" data-saved="Saved. HubDownload answers this controller."><h2>Pagination Controller</h2>
+      <p class="muted intro">The Pagination Controller is a separate Chrome extension. It opens a site's listing pages one by one and, for each loaded page, tells HubDownload <b>go</b>. HubDownload then queues that page's media as one batch with the default settings and answers <b>done</b>. HubDownload only answers the controllers listed here.</p>
+      <div class="f"><span class="label">HubDownload's extension ID</span><div><div class="own-id"><code>${OWN_ID}</code><button class="btn" type="button" data-copy-id>Copy</button></div><small>Paste it into the Pagination Controller's <b>Receiver ID</b>.</small></div></div>
+      ${field('Allowed controllers', `<textarea class="field" id="allowed" rows="3" spellcheck="false">${CONTROLLER_ID}</textarea>`, "One extension ID per line: the Pagination Controller's, from <code>chrome://extensions</code>. Empty: HubDownload answers no controller.", 'allowed')}
+      ${field('Wait after a page loads, s', '<input class="field" id="wait" value="2" inputmode="numeric">', "0 to 60. Gives the page's player time to start before HubDownload collects its media.", 'wait')}${buttons}
+      <div id="activity"></div></form>
+    <section class="form"><h2>Where things are</h2><dl class="places"><dt>Data folder</dt><dd><code>C:\\Users\\you\\AppData\\Local\\HubDownload</code> (<code>%HUBDL_DIR%</code> when that is set). Settings, the review log and the batches are kept here.</dd>
+      <dt>The API token</dt><dd>In <code>api.json</code> in the data folder. Only your Windows user can read it. Neither this window nor the Chrome extension sees it: the window asks through the app, and Chrome through the relay.</dd></dl></section></div>`);
+  put(getElement('activity'), `<div class="activity-head"><h3>Recent activity</h3><button class="btn" type="button" id="clearActivity" ${activity.length ? '' : 'disabled'}>Clear</button></div>${activity.length
+    ? `<div class="activity-box"><table class="review"><thead><tr><th>Time</th><th>Way</th><th>Controller</th><th>Message</th><th>Answer</th></tr></thead><tbody>${activity.map(([time, way, who, what, answer]) => `<tr><td><code>${time}</code></td><td>${way}</td><td><code>${who}</code></td><td>${what}</td><td class="${answer === 'ok' ? '' : 'refused'}">${answer}</td></tr>`).join('')}</tbody></table></div>`
+    : '<p class="muted">Nothing yet. Each message from a controller, and each answer, shows here.</p>'}`);
+}
+// Save and Undo wake up when a box changes, as in the app.
+function setDirty(form, dirty, text = '') { for (const b of form.querySelectorAll('.save button')) b.disabled = !dirty; form.querySelector('.save span').textContent = text; }
+document.addEventListener('input', (e) => { const form = e.target.closest('form.form'); if (form) setDirty(form, true); });
+document.addEventListener('reset', (e) => setDirty(e.target, false));
+document.addEventListener('submit', (e) => { const form = e.target; if (!form.matches('form.form')) return; e.preventDefault(); for (const n of form.elements) { if (n.type === 'checkbox') n.defaultChecked = n.checked; else if (n.options) [...n.options].forEach((o) => { o.defaultSelected = o.selected; }); else if ('defaultValue' in n) n.defaultValue = n.value; } setDirty(form, false, form.dataset.saved); });
+
+function draw() {
+  drawSidebar();
+  if (ui.page === 'downloads') { if (!getElement('rows')) drawn.delete(getElement('main')); drawDownloads(); }
+  else ui.page === 'review' ? drawReview() : drawSettings();
+  const speed = files.reduce((n, f) => n + f.speed, 0), n = files.filter((f) => f.state === 'downloading').length;
+  put(getElement('statusbar'), `<span><i class="dot ok"></i>Engine connected</span><span>${n ? `<strong>↓ ${formatSize(speed)}/s</strong> ${n} downloading` : 'Nothing downloading'}</span><span class="opt">No speed limit</span><span class="spacer"></span><span><i class="dot ok"></i>Chrome connected</span><span class="opt">2.1.0 · e98f35c</span>`);
+}
+function go(changes) { Object.assign(ui, changes); ui.selected.clear(); draw(); const wrap = document.querySelector('.table-wrap'); if (wrap) wrap.scrollTop = 0; }
+
+// ---------- Events ----------
+function select(id, e = {}) {
+  const ids = shownRows().map((f) => f.id);
+  if (e.shiftKey && ids.includes(ui.anchor)) { const [a, b] = [ids.indexOf(ui.anchor), ids.indexOf(id)].sort((x, y) => x - y); ui.selected = new Set(ids.slice(a, b + 1)); }
+  else if (e.ctrlKey || e.metaKey || e.toggle) { ui.selected.has(id) ? ui.selected.delete(id) : ui.selected.add(id); ui.anchor = id; }
+  else { ui.selected = new Set([id]); ui.anchor = id; }
+  draw();
+}
+const REPORT_TEXT = 'The app would ask where to save the CSV report.';
+function toggleFold(id) { ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); draw(); }
+// Show this batch: the Batches table, with the file's batch unfolded at the top and the file selected in it.
+function showBatch(file) {
+  ui.query = getElement('search').value = ''; ui.open.add(file.batch.id);
+  go({ view: 'batches', group: 'all' }); select(file.id);
+  const row = document.querySelector(`#rows tr[data-id="${file.batch.id}"]`);
+  document.querySelector('.table-wrap').scrollTop = row.offsetTop - 30;
+  row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 2100);
+  document.querySelector(`#rows tr[data-id="${file.id}"]`).focus({ preventScroll: true });
+}
+let menu;
+function placeMenu(html, x, y) {
+  menu = document.createElement('div'); menu.className = 'menu'; menu.setAttribute('role', 'menu'); menu.innerHTML = html;
+  getElement('window').append(menu);
+  // A container is the containing block of what is fixed inside it, so place the menu relative to the window.
+  const box = getElement('window').getBoundingClientRect(), size = menu.getBoundingClientRect();
+  menu.style.left = `${Math.max(4, Math.min(x - box.left, box.width - size.width - 6))}px`; menu.style.top = `${Math.max(4, Math.min(y - box.top, box.height - size.height - 6))}px`;
+  menu.querySelector('button').focus();
+}
+function openHeadMenu(x, y, key) {
+  closeMenu();
+  placeMenu(`${MIN_WIDTH[key] ? `<button role="menuitem" data-item="fit">${icon('widths')}Fit this column</button>` : ''}<button role="menuitem" data-item="reset">${icon('retry')}Reset column widths</button>`, x, y);
+  menu.onclick = (e) => { const k = e.target.closest('button')?.dataset.item; if (!k) return; closeMenu(); k === 'fit' ? setWidth(key, fitWidth(key)) : resetWidths(); };
+}
+function closeMenu() { if (menu) { menu.remove(); menu = null; } }
+function openMenu(x, y) {
+  closeMenu();
+  const list = selectedFiles(), chosen = selectedRows(), one = chosen.length === 1 && !chosen[0].isBatch && chosen[0], batch = chosen.length === 1 && chosen[0].isBatch && chosen[0];
+  const ALL = { pause: 'Pause all', resume: 'Resume all', cancel: 'Cancel all', retry: 'Retry failed', remove: 'Remove batch from list', trash: 'Delete its files…' };
+  const items = Object.entries(ACTIONS).filter(([k, [, , can, , most]]) => list.some(can) && (!most || one)).map(([k, [label, i]]) => [k, batch ? ALL[k] : label, i]);
+  const main = items.filter(([k]) => k !== 'remove' && k !== 'trash'), end = items.filter(([k]) => k === 'remove' || k === 'trash');
+  const extra = one ? [['copy', 'Copy address', 'copy'], ...(one.cookies ? [['site', 'Open site in Chrome', 'globe']] : []), ...(isBatches() ? [] : [['batch', 'Show this batch', 'stack']]), ['details', 'Details', 'panel']] : batch ? [['fold', ui.open.has(batch.id) ? 'Hide files' : 'Show files', 'fold'], ['report', 'Export report', 'report'], ['details', 'Details', 'panel']] : [];
+  const draws = (part) => part.map(([k, label, i]) => `<button role="menuitem" data-item="${k}" class="${k === 'trash' ? 'danger' : ''}">${icon(i)}${label}</button>`).join('');
+  placeMenu([main, extra, end].filter((p) => p.length).map(draws).join('<hr>'), x, y);
+  menu.onclick = (e) => {
+    const k = e.target.closest('button')?.dataset.item; if (!k) return; closeMenu();
+    if (ACTIONS[k]) runAction(k, list);
+    else if (k === 'copy') say('The app would copy the address.');
+    else if (k === 'site') say(`Chrome would open ${one.site}. Sign in if it asks, then Retry.`);
+    else if (k === 'batch') showBatch(one);
+    else if (k === 'fold') toggleFold(batch.id);
+    else if (k === 'report') say(REPORT_TEXT);
+    else { ui.details = true; draw(); }
+  };
+}
+document.addEventListener('click', (e) => {
+  if (menu && !menu.contains(e.target)) closeMenu();
+  const at = (s) => e.target.closest(s);
+  let b;
+  if ((b = at('[data-view]'))) { ui.page = 'downloads'; return go({ view: b.dataset.view, group: 'all' }); }
+  if ((b = at('[data-page]'))) return go({ page: b.dataset.page });
+  if ((b = at('[data-group]'))) return go({ group: b.dataset.group });
+  if ((b = at('[data-sort]'))) { const k = b.dataset.sort; ui.desc = ui.sort === k ? !ui.desc : !['name', 'status'].includes(k); ui.sort = k; return draw(); }
+  if ((b = at('.tool[data-action]'))) return runAction(b.dataset.action, selectedFiles());
+  if (at('.grip')) return;
+  if ((b = at('[data-fold-all]'))) { ui.open = new Set(b.dataset.foldAll === 'open' ? batches.map((x) => x.id) : []); return draw(); }
+  if (at('#clearActivity')) { activity = []; return draw(); }
+  if ((b = at('[data-copy-id]'))) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); return; }
+  if (at('[data-report]')) return say(REPORT_TEXT);
+  if (at('#detailsButton') || at('#closeDetails')) { ui.details = !ui.details; return draw(); }
+  if (at('[data-retry]')) return runAction('retry', selectedFiles());
+  if (at('[data-open-site]')) return say('Chrome would open the site. Sign in if it asks, then Retry.');
+  if (at('#clearSearch')) { ui.query = getElement('search').value = ''; return draw(); }
+  if (at('#pickAll')) { ui.selected = new Set(e.target.checked ? shownRows().map((f) => f.id) : []); return draw(); }
+  if (at('#clearHistory')) { const list = inView(); return ask('Clear history?', `${countText(list.length)} (${RANGES[ui.range][0].toLowerCase()}) will leave this list. The files stay on disk.`, 'Clear history', () => { drop(list); say(`Cleared ${countText(list.length)} from the list.`); }); }
+  const row = at('#rows tr'); if (!row) return;
+  if (at('.fold')) return toggleFold(row.dataset.id);
+  if ((b = at('.more'))) { if (!ui.selected.has(row.dataset.id)) select(row.dataset.id); const r = b.getBoundingClientRect(); return openMenu(r.right - 208, r.bottom + 4); }
+  select(row.dataset.id, at('.c-check') && !e.shiftKey ? { toggle: true } : e);
+});
+document.addEventListener('dblclick', (e) => { const row = e.target.closest('#rows tr'); 
+  const grip = e.target.closest('.grip'); if (grip) return setWidth(grip.dataset.resize, fitWidth(grip.dataset.resize));
+  if (!row || e.target.closest('.c-check, .more, .fold')) return;
+  const f = files.find((x) => x.id === row.dataset.id); if (!f) toggleFold(row.dataset.id); else if (f.state === 'done') runAction('open', [f]); });
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('#heads')) { e.preventDefault(); return openHeadMenu(e.clientX, e.clientY, e.target.closest('th').dataset.column); } const row = e.target.closest('#rows tr'); if (!row) return; e.preventDefault(); if (!ui.selected.has(row.dataset.id)) select(row.dataset.id); openMenu(e.clientX, e.clientY); });
+document.addEventListener('change', (e) => { if (e.target.id === 'creds') getElement('credsWarning').hidden = !e.target.checked; if (e.target.id === 'range') go({ range: e.target.value }); });
+document.addEventListener('keydown', (e) => {
+  if (menu) {
+    const items = [...menu.querySelectorAll('button')], at = items.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab') { closeMenu(); document.querySelector(`#rows tr[tabindex="0"]`)?.focus(); }
+    else if (e.key === 'ArrowDown') items[(at + 1) % items.length].focus(); else if (e.key === 'ArrowUp') items[(at - 1 + items.length) % items.length].focus(); else return;
+    return e.preventDefault();
+  }
+  if (dialog.open || ui.page !== 'downloads') return;
+  if (e.ctrlKey && e.key === 'f') { e.preventDefault(); return getElement('search').focus(); }
+  if (e.target.matches?.('.grip')) {
+    const key = e.target.dataset.resize, step = { ArrowLeft: -16, ArrowRight: 16 }[e.key];
+    if (step) setWidth(key, headOf(key).offsetWidth + step); else if (e.key === 'Enter') setWidth(key, fitWidth(key)); else return;
+    return e.preventDefault();
+  }
+  const row = e.target.closest?.('#rows tr'); if (!row || e.target !== row) return;
+  const list = shownRows(), i = list.findIndex((f) => f.id === row.dataset.id);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const next = list[i + (e.key === 'ArrowDown' ? 1 : -1)]; if (next) { if (e.shiftKey) { const a = ui.anchor; select(next.id, e); ui.anchor = a; } else select(next.id); document.querySelector(`#rows tr[data-id="${next.id}"]`).focus(); } }
+  else if (e.key === ' ') select(list[i].id, { toggle: true }); else if (e.key === 'Enter') list[i].isBatch ? toggleFold(list[i].id) : runAction('open', [list[i]]);
+  else if (e.key === 'ArrowRight' && list[i].isBatch) { ui.open.add(list[i].id); draw(); }
+  else if (e.key === 'ArrowLeft' && isBatches()) { const id = list[i].batch.id; ui.open.delete(id); select(id); document.querySelector(`#rows tr[data-id="${id}"]`).focus(); }
+  else if (e.key === 'Delete') runAction('remove', selectedFiles()); else if (e.ctrlKey && e.key === 'a') { ui.selected = new Set(list.map((f) => f.id)); draw(); }
+  else if (e.key === 'Escape') { ui.selected.clear(); draw(); } else return;
+  e.preventDefault();
+});
+
+// ---------- The mockup's own controls, and pretend downloading ----------
+getElement('mTheme').onchange = (e) => { document.documentElement.dataset.theme = e.target.value; };
+function setSize(v) { const w = getElement('window'), s = getElement('stage'); s.dataset.size = v; const [x, y] = v === 'fill' ? ['100%', '100%'] : v.split('x').map((n) => `${n}px`); w.style.width = x; w.style.height = y; }
+getElement('mSize').onchange = (e) => setSize(e.target.value);
+getElement('mData').onchange = (e) => { if (e.target.value === 'none') { files = []; batches = []; } else makeSample(); go({ view: 'all', group: 'all' }); };
+setInterval(() => {
+  let room = 3 - files.filter((f) => f.state === 'downloading').length;
+  for (const f of files) if (f.state === 'queued' && room-- > 0) { f.state = 'downloading'; f.base = 4 + Math.random() * 6; }
+  for (const f of files) if (f.state === 'downloading') {
+    f.speed = (f.base || 6) * MB * (.85 + Math.random() * .3); f.received = Math.min(f.size, f.received + f.speed);
+    if (f.received >= f.size) { f.state = 'done'; f.speed = 0; f.finished = Date.now(); }
+  }
+  draw();
+}, 1000);
+makeSample(); setSize('1180x740'); draw();
+</script>
+</body>
+</html>

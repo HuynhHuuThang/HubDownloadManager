@@ -1,0 +1,14 @@
+{
+  "about": "No number links (a plain 'Older posts' button), only <link rel=next>: the template is known, the last page isn't",
+  "scan": {
+    "url": "https://blog.example.com/",
+    "relNext": "https://blog.example.com/page/2/",
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://blog.example.com/page/2/", "text": "Older posts", "inPager": true },
+      { "href": "https://blog.example.com/2025/03/hello/", "text": "Hello", "inPager": false }
+    ]
+  },
+  "expect": { "template": "https://blog.example.com/page/{n}/", "base": 1, "step": 1, "from": 1, "to": null,
+              "page1Url": "https://blog.example.com/", "source": "rel-next" }
+}

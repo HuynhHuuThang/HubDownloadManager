@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagination Controller</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <h1 class="brand"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg>Pagination Controller</h1>
+  <div class="hint" id="site">Looking at this tab…</div>
+</header>
+
+<main>
+  <section class="runbox" id="runBox" aria-label="Current run" hidden>
+    <div id="runLine"></div>
+    <div id="runBar" class="bar"><i class="good"></i><i class="bad"></i><i class="busy"></i></div>
+    <div class="buttons" id="runButtons">
+      <button id="pause"><svg class="icon" aria-hidden="true"><use href="icons.svg#pause"/></svg>Pause</button>
+      <button id="resume" class="primary"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Resume</button>
+      <button id="stop" class="danger"><svg class="icon" aria-hidden="true"><use href="icons.svg#stop"/></svg>Stop</button>
+    </div>
+  </section>
+
+  <div id="form" hidden>
+    <div class="source"><span id="source"></span><button id="again" class="link">Detect again</button></div>
+    <div class="field">
+      <span data-term="template" data-for="template"></span>
+      <input type="text" id="template" placeholder="https://example.com/page/{n}/" spellcheck="false">
+      <div class="hint" id="offset" hidden></div>
+    </div>
+    <div class="field">
+      <span data-term="page1Url" data-for="page1Url"></span>
+      <input type="text" id="page1Url" placeholder="Same as the pattern" spellcheck="false">
+    </div>
+    <div class="range">
+      <div class="field"><label class="plain-label" for="from">From</label><input type="number" id="from" min="1"></div>
+      <div class="field"><span data-term="to" data-for="to"></span><input type="number" id="to" min="1"></div>
+      <div class="hint" id="picked"></div>
+    </div>
+    <div class="buttons">
+      <button id="run" class="primary">Open Run page</button>
+      <button id="save">Save for this site</button>
+    </div>
+  </div>
+  <div class="status" id="status" role="status"></div>
+</main>
+
+<nav aria-label="Pages">
+  <button id="runPage"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Run</button>
+  <button id="linksPage"><svg class="icon" aria-hidden="true"><use href="icons.svg#links"/></svg>Links</button>
+  <button id="logPage"><svg class="icon" aria-hidden="true"><use href="icons.svg#log"/></svg>Log</button>
+</nav>
+
+<script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "about": "rel=next found on page 7: page 1's address isn't known, so the template makes it",
+  "scan": {
+    "url": "https://blog.example.com/page/7/",
+    "relNext": "https://blog.example.com/page/8/",
+    "relPrev": "https://blog.example.com/page/6/",
+    "anchors": [
+      { "href": "https://blog.example.com/page/8/", "text": "Older posts", "inPager": true },
+      { "href": "https://blog.example.com/page/6/", "text": "Newer posts", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://blog.example.com/page/{n}/", "base": 1, "step": 1, "from": 1, "to": null,
+              "page1Url": "", "source": "rel-next" }
+}

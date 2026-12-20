@@ -1,0 +1,15 @@
+{
+  "about": "Relative links (and a #fragment) are read against the page's address",
+  "scan": {
+    "url": "https://example.org/tag/cats/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "/tag/cats/page/2/", "text": "2", "inPager": true },
+      { "href": "page/3/", "text": "3", "inPager": true },
+      { "href": "./page/6/#top", "text": "6", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://example.org/tag/cats/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 6,
+              "page1Url": "https://example.org/tag/cats/", "source": "pager" }
+}

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SegmentTemplate with SegmentTimeline and $Time$: three 2 s segments (r="2"), a 1 s one, then a
+     jump to t=10 s and 0.5 s segments repeated (r="-1") to the end of the 11 s period. -->
+<MPD xmlns="urn:mpeg:dash:schema:mpd:2011" type="static" mediaPresentationDuration="PT11S">
+  <Period>
+    <AdaptationSet mimeType="video/mp4">
+      <Representation id="hd" bandwidth="3000000" width="1280" height="720">
+        <SegmentTemplate timescale="90000" media="$RepresentationID$/t$Time$.m4s" initialization="$RepresentationID$/init.m4s">
+          <SegmentTimeline>
+            <S t="0" d="180000" r="2"/>
+            <S d="90000"/>
+            <S t="900000" d="45000" r="-1"/>
+          </SegmentTimeline>
+        </SegmentTemplate>
+      </Representation>
+    </AdaptationSet>
+  </Period>
+</MPD>

@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubDownload · Review log</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="review.js"></script>
+</head>
+<body data-page="review">
+  <div class="shell">
+    <nav id="sidebar" class="panel sidebar" aria-label="Views and pages"></nav>
+    <main class="panel scroll">
+      <div class="title-row"><h1>Review log</h1><span id="counts" class="summary" role="status"></span></div>
+      <p class="muted intro">What log mode kept in Chrome. Give a file a name or a folder, filter, and delete what you
+        don't need. Names and folders are saved as you leave the box.</p>
+
+      <div class="controls" role="search">
+        <label>Site
+          <select id="site"><option value="">All sites</option></select>
+        </label>
+        <label>Type
+          <select id="type"><option value="">All types</option></select>
+        </label>
+        <input id="text" type="search" placeholder="Filter by name, address, title or folder" aria-label="Filter text">
+        <span class="spacer"></span>
+        <button id="delete" type="button" class="danger" disabled>Delete selected</button>
+        <button id="clear" type="button" class="danger">Clear log…</button>
+      </div>
+      <div class="controls">
+        <button id="download" type="button" class="primary" disabled>Download selected</button>
+        <button id="export" type="button" disabled>Export selected</button>
+        <label class="creds"><input type="checkbox" id="withCredentials"> Include credentials</label>
+        <span class="spacer"></span>
+        <button id="import" type="button">Import JSON…</button>
+      </div>
+      <p id="credsWarning" class="warning" hidden>The file will hold your cookies for these sites and any login tokens.
+        Anyone who gets it can use your logins. Keep it private, and export without credentials to share a list.</p>
+      <div id="confirm" class="confirm" role="alertdialog" aria-labelledby="confirmText" hidden>
+        <span id="confirmText"></span>
+        <button id="confirmYes" type="button" class="danger">Delete</button>
+        <button id="confirmNo" type="button">Keep</button>
+      </div>
+      <div id="message" class="message" role="status" hidden></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="pick"><input type="checkbox" id="all" aria-label="Select all shown"></th>
+              <th>Name</th>
+              <th>Folder</th>
+              <th>Site</th>
+              <th>Type</th>
+              <th class="num">Size</th>
+              <th>Captured</th>
+              <th>Expiry</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p id="empty" class="empty" hidden></p>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <form id="settingsForm" method="dialog" novalidate>
+      <h2 id="dialogTitle">Download</h2>
+      <p class="muted">Prefilled with HubDownload's defaults. These settings are for this batch only.</p>
+      <div class="grid">
+        <label>Folder <input name="folder" type="text" class="wide"></label>
+        <label>Files at a time <input name="maxActiveFiles" type="text" inputmode="numeric"></label>
+        <label>Connections per file <input name="connectionsPerFile" type="text" inputmode="numeric"></label>
+        <label>Delay between requests to a site, ms <span class="pair"><input name="delayMin" type="text" inputmode="numeric" aria-label="Delay minimum, ms"> to <input name="delayMax" type="text" inputmode="numeric" aria-label="Delay maximum, ms"></span></label>
+        <label>Requests per minute per site (0: no limit) <input name="requestsPerMinute" type="text" inputmode="numeric"></label>
+        <label>Retries per part <input name="retries" type="text" inputmode="numeric"></label>
+        <label>Cookies
+          <select name="cookies">
+            <option value="auto">auto: from Chrome when the site asks</option>
+            <option value="browser">browser: always from Chrome</option>
+            <option value="none">none</option>
+          </select>
+        </label>
+        <label>Links that are web pages
+          <select name="resolve">
+            <option value="off">fail</option>
+            <option value="browser">find the media in a Chrome tab</option>
+          </select>
+        </label>
+        <label class="check"><input name="categoryFolders" type="checkbox"> Sort into category folders: Video, Music, Documents… inside the folder</label>
+        <label class="check"><input name="posterClick" type="checkbox"> Click a page-filling poster once (with Chrome tabs only)</label>
+      </div>
+      <p id="dialogError" class="error" hidden></p>
+      <div class="buttons">
+        <button value="cancel" formnovalidate>Cancel</button>
+        <button id="dialogSubmit" class="primary" value="send">Download</button>
+      </div>
+    </form>
+  </dialog>
+  <footer>
+    <span class="state"><span id="status-dot" class="dot"></span><span id="status-text" role="status">Looking for the engine…</span></span>
+    <span id="status-activity" class="now"></span>
+    <span id="status-limit" class="limit"></span>
+    <span class="spacer"></span>
+    <span id="chrome" class="chrome" hidden></span>
+    <span id="about" class="about"></span>
+  </footer>
+</body>
+</html>

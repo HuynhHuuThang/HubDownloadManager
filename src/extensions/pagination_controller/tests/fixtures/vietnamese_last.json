@@ -1,0 +1,16 @@
+{
+  "about": "A Vietnamese pager: 2 3 … then 'Trang cuối' (last page) to page 312, and 'Tiếp' (next)",
+  "scan": {
+    "url": "https://phim.example.vn/the-loai/hanh-dong/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://phim.example.vn/the-loai/hanh-dong/trang-2/", "text": "2", "inPager": true },
+      { "href": "https://phim.example.vn/the-loai/hanh-dong/trang-3/", "text": "3", "inPager": true },
+      { "href": "https://phim.example.vn/the-loai/hanh-dong/trang-2/", "text": "Tiếp", "inPager": true },
+      { "href": "https://phim.example.vn/the-loai/hanh-dong/trang-312/", "text": "Trang cuối", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://phim.example.vn/the-loai/hanh-dong/trang-{n}/", "base": 1, "step": 1, "from": 1, "to": 312,
+              "page1Url": "https://phim.example.vn/the-loai/hanh-dong/", "source": "pager" }
+}

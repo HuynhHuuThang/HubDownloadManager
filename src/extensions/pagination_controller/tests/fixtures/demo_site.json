@@ -1,0 +1,18 @@
+{
+  "about": "The demo site's /pages/ listing (spec #1): the port's digits must not be taken for a page number",
+  "scan": {
+    "url": "http://127.0.0.1:8765/pages/",
+    "relNext": "http://127.0.0.1:8765/pages/page/2/",
+    "relPrev": null,
+    "anchors": [
+      { "href": "http://127.0.0.1:8765/", "text": "Demo home", "inPager": false },
+      { "href": "http://127.0.0.1:8765/pages/page/2/", "text": "2", "inPager": true },
+      { "href": "http://127.0.0.1:8765/pages/page/3/", "text": "3", "inPager": true },
+      { "href": "http://127.0.0.1:8765/pages/page/12/", "text": "12", "inPager": true },
+      { "href": "http://127.0.0.1:8765/pages/page/2/", "text": "Next »", "rel": "next", "inPager": true },
+      { "href": "http://127.0.0.1:8765/pages/page/12/", "text": "Last »", "inPager": true }
+    ]
+  },
+  "expect": { "template": "http://127.0.0.1:8765/pages/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 12,
+              "page1Url": "http://127.0.0.1:8765/pages/", "source": "pager" }
+}

@@ -1,0 +1,15 @@
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:10
+#EXT-X-MEDIA-SEQUENCE:5
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXTINF:9.009,
+seg-5.ts
+#EXTINF:9.009,First half ends
+seg-6.ts?sig=xyz
+#EXT-X-DISCONTINUITY
+#EXTINF:3.003,
+https://ads.example.com/break.ts
+#EXTINF:10,
+../shared/seg-8.ts
+#EXT-X-ENDLIST

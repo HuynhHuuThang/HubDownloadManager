@@ -1,0 +1,21 @@
+{
+  "about": "WordPress on the root page: page 1 is the root, the pager links 2, 3, 4 … 100 and Next; post links carry ids that are not page numbers",
+  "scan": {
+    "url": "https://site.example/",
+    "relNext": "https://site.example/page/2/",
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://site.example/", "text": "Home", "inPager": false },
+      { "href": "https://site.example/video/48213-some-title/", "text": "Some title", "inPager": false },
+      { "href": "https://site.example/video/48190-other-title/", "text": "Other title", "inPager": false },
+      { "href": "https://site.example/tag/18/", "text": "18", "inPager": false },
+      { "href": "https://site.example/page/2/", "text": "2", "inPager": true },
+      { "href": "https://site.example/page/3/", "text": "3", "inPager": true },
+      { "href": "https://site.example/page/4/", "text": "4", "inPager": true },
+      { "href": "https://site.example/page/100/", "text": "100", "inPager": true },
+      { "href": "https://site.example/page/2/", "text": "Next »", "rel": "next", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://site.example/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 100,
+              "page1Url": "https://site.example/", "source": "pager" }
+}

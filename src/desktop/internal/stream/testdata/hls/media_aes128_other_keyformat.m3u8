@@ -1,0 +1,6 @@
+#EXTM3U
+#EXT-X-TARGETDURATION:10
+#EXT-X-KEY:METHOD=AES-128,URI="https://license.example.com/k",KEYFORMAT="com.example.drm"
+#EXTINF:10,
+s0.ts
+#EXT-X-ENDLIST

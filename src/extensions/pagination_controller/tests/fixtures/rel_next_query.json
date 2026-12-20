@@ -1,0 +1,13 @@
+{
+  "about": "rel=next with two numbers in the address (?page=2&per=20): the one that goes from 1 to 2 is the page",
+  "scan": {
+    "url": "https://catalog.example.com/items?per=20",
+    "relNext": "https://catalog.example.com/items?page=2&per=20",
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://catalog.example.com/items?page=2&per=20", "text": "More items", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://catalog.example.com/items?page={n}&per=20", "base": 1, "step": 1, "from": 1, "to": null,
+              "page1Url": "https://catalog.example.com/items?per=20", "source": "rel-next" }
+}

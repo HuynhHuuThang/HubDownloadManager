@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Claude Code: personal settings (machine-specific)
+.claude/
+
+# Demo site: generated test video and streams (make_streams.py)
+tests/demo_site/demo.mp4
+tests/demo_site/streams/
+
+# Go engine build output
+bin/

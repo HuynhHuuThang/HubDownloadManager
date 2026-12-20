@@ -1,0 +1,18 @@
+{
+  "about": "WordPress detected on page 5: the current page is not a link, and page 1 links back to the root",
+  "scan": {
+    "url": "https://site.example/page/5/",
+    "relNext": "https://site.example/page/6/",
+    "relPrev": "https://site.example/page/4/",
+    "anchors": [
+      { "href": "https://site.example/page/4/", "text": "« Previous", "rel": "prev", "inPager": true },
+      { "href": "https://site.example/", "text": "1", "inPager": true },
+      { "href": "https://site.example/page/4/", "text": "4", "inPager": true },
+      { "href": "https://site.example/page/6/", "text": "6", "inPager": true },
+      { "href": "https://site.example/page/100/", "text": "100", "inPager": true },
+      { "href": "https://site.example/page/6/", "text": "Next »", "rel": "next", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://site.example/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 100,
+              "page1Url": "https://site.example/", "source": "pager" }
+}

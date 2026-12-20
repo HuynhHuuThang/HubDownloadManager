@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Pagination Controller: run</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="run.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"/></svg>Pagination Controller</div>
+  <nav aria-label="Pages">
+    <a class="nav-link" href="run.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Run</a>
+    <a class="nav-link" href="links.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#links"/></svg>Links</a>
+    <a class="nav-link" href="log.html"><svg class="icon" aria-hidden="true"><use href="icons.svg#log"/></svg>Log</a>
+  </nav>
+</header>
+
+<main class="page">
+  <h1 class="sr-only">Run</h1>
+  <div class="columns">
+
+    <section class="card" aria-label="What to open">
+      <div class="modes" role="radiogroup" aria-label="What to do">
+        <label><input type="radio" name="mode" value="pages" checked><svg class="icon" aria-hidden="true"><use href="icons.svg#pages"/></svg>Pages</label>
+        <label><input type="radio" name="mode" value="scan"><svg class="icon" aria-hidden="true"><use href="icons.svg#links"/></svg>Scan links</label>
+        <label><input type="radio" name="mode" value="list"><svg class="icon" aria-hidden="true"><use href="icons.svg#list"/></svg>URL list<span class="badge" id="listBadge" hidden></span></label>
+      </div>
+      <p class="hint intro" id="modeLine"></p>
+
+      <div id="pagesPanel" class="panel">
+        <div class="field detect">
+          <span data-term="siteUrl" data-for="address"></span>
+          <div class="with-button">
+            <input type="text" id="address" placeholder="https://example.com/" spellcheck="false">
+            <button id="detectAddress"><svg class="icon" aria-hidden="true"><use href="icons.svg#search"/></svg>Detect</button>
+          </div>
+          <div class="hint" id="detected" role="status"></div>
+        </div>
+
+        <div class="field">
+          <span data-term="template" data-for="template"></span>
+          <input type="text" id="template" placeholder="https://example.com/page/{n}/" spellcheck="false">
+          <div class="hint error" id="templateError" hidden></div>
+          <div class="hint" id="offset" hidden></div>
+        </div>
+        <div class="field">
+          <span data-term="page1Url" data-for="page1Url"></span>
+          <input type="text" id="page1Url" placeholder="Same as the pattern" spellcheck="false">
+        </div>
+
+        <div class="pick">
+          <div class="field"><label class="plain-label" for="from">From</label><input type="number" id="from" min="1"></div>
+          <div class="field"><span data-term="to" data-for="to"></span><input type="number" id="to" min="1"></div>
+          <div class="field"><span data-term="only" data-for="selection"></span><input type="text" id="selection" placeholder="Every page" spellcheck="false"></div>
+          <div class="field"><span data-term="skip" data-for="skip"></span><input type="text" id="skip" placeholder="None" spellcheck="false"></div>
+        </div>
+        <div class="picked">
+          <div id="pickedCount" aria-live="polite"></div>
+          <div class="hint" id="pickedPages"></div>
+          <dl id="pickedUrls"><dt>First</dt><dd id="firstUrl"></dd><dt>Last</dt><dd id="lastUrl"></dd></dl>
+        </div>
+
+        <div id="scanModes" hidden>
+          <h2>Read the links with</h2>
+          <div class="choices">
+            <div><input type="radio" name="scanMode" id="scanTab" value="tab" checked><span data-term="scanTab" data-for="scanTab"></span></div>
+            <div><input type="radio" name="scanMode" id="scanFetch" value="fetch"><span data-term="scanFetch" data-for="scanFetch"></span></div>
+          </div>
+          <p class="hint">Links found on 3 or more pages, such as menus, are left out.</p>
+        </div>
+      </div>
+
+      <div id="listPanel" class="panel" hidden>
+        <div class="field">
+          <span data-term="urlList" data-for="urlList"></span>
+          <textarea id="urlList" rows="14" spellcheck="false"
+            placeholder="https://example.com/video/1&#10;https://example.com/video/2&#10;https://another.site/clip"></textarea>
+          <div id="listLine" class="hint" aria-live="polite">No address yet</div>
+          <ul id="listSkipped" class="hint skipped"></ul>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <section class="card">
+        <h2>Rules</h2>
+        <div class="rule"><span data-term="delayMs" data-for="delayMs"></span><span class="unit"><input type="number" id="delayMs">ms</span></div>
+        <div class="rule"><span data-term="tabsAtOnce" data-for="tabsAtOnce"></span><span class="unit"><input type="number" id="tabsAtOnce"></span></div>
+        <div class="rule"><span data-term="loadTimeoutS" data-for="loadTimeoutS"></span><span class="unit"><input type="number" id="loadTimeoutS">s</span></div>
+        <div class="rule"><span data-term="pauseAfterFails" data-for="pauseAfterFails"></span><span class="unit"><input type="number" id="pauseAfterFails"></span></div>
+        <div id="hubRules">
+          <div class="rule"><span data-term="useReceiver" data-for="useReceiver"></span><input type="checkbox" role="switch" id="useReceiver"></div>
+          <div class="rule"><span data-term="dwellMs" data-for="dwellMs"></span><span class="unit"><input type="number" id="dwellMs">ms</span></div>
+          <details id="checks">
+            <summary><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"/></svg>HubDownload checks</summary>
+            <div class="rule"><span data-term="pageTimeoutMin" data-for="pageTimeoutMin"></span><span class="unit"><input type="number" id="pageTimeoutMin">min</span></div>
+            <div class="rule"><span data-term="idleTimeoutS" data-for="idleTimeoutS"></span><span class="unit"><input type="number" id="idleTimeoutS">s</span></div>
+            <div class="rule"><span data-term="statusEveryS" data-for="statusEveryS"></span><span class="unit"><input type="number" id="statusEveryS">s</span></div>
+            <div class="rule"><span data-term="statusTries" data-for="statusTries"></span><span class="unit"><input type="number" id="statusTries"></span></div>
+          </details>
+        </div>
+        <p class="hint foot">Remembered each time you start.</p>
+      </section>
+
+      <section class="card" id="connectionCard">
+        <h2>Connection</h2>
+        <div class="field">
+          <span data-term="receiverId" data-for="receiverId"></span>
+          <input type="text" id="receiverId" placeholder="32 letters from a to p" spellcheck="false">
+        </div>
+        <div class="connection-buttons">
+          <button id="saveConnection">Save</button>
+          <button id="testConnection">Test</button>
+        </div>
+        <div class="hint" id="connection" role="status"></div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card runbar" aria-label="Run controls">
+    <div class="runbar-text">
+      <div id="ready"></div>
+      <div id="barProgress" class="bar" hidden><i class="good"></i><i class="bad"></i><i class="busy"></i></div>
+      <div class="status" id="status" role="status"></div>
+    </div>
+    <button id="pause" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#pause"/></svg>Pause</button>
+    <button id="resume" class="primary" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg>Resume</button>
+    <button id="stop" class="danger" hidden><svg class="icon" aria-hidden="true"><use href="icons.svg#stop"/></svg>Stop</button>
+    <button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="icons.svg#run"/></svg><span id="startLabel">Start</span></button>
+  </section>
+
+  <section class="card" id="runBox" hidden>
+    <div class="run-head"><h2 id="runTitle"></h2><span id="runId" class="hint"></span></div>
+    <div id="progress"></div>
+    <div id="notes" class="hint"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Page</th><th>State</th><th>Result</th></tr></thead>
+        <tbody id="pages"></tbody>
+      </table>
+    </div>
+    <div id="more" class="hint"></div>
+  </section>
+</main>
+
+<script type="module" src="run.js"></script>
+</body>
+</html>

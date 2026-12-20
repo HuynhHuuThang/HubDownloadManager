@@ -1,0 +1,16 @@
+{
+  "about": "?p=n next to a constant ?id=77, with no pager element: the number links are found on the whole page",
+  "scan": {
+    "url": "https://forum.example.org/topic?id=77",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://forum.example.org/topic?id=77&p=2", "text": "2", "inPager": false },
+      { "href": "https://forum.example.org/topic?id=77&p=3", "text": "3", "inPager": false },
+      { "href": "https://forum.example.org/topic?id=77&p=9", "text": "9", "inPager": false },
+      { "href": "https://forum.example.org/user/5", "text": "Member 5", "inPager": false }
+    ]
+  },
+  "expect": { "template": "https://forum.example.org/topic?id=77&p={n}", "base": 1, "step": 1, "from": 1, "to": 9,
+              "page1Url": "https://forum.example.org/topic?id=77", "source": "pager" }
+}

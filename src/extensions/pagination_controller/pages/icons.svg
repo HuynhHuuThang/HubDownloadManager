@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 16 x 16 line icons, drawn with the text's colour: <svg class="icon"><use href="icons.svg#play"/></svg> -->
+  <symbol id="brand" viewBox="0 0 24 24"><rect x="7.5" y="3.5" width="12" height="14" rx="2.5"/><path d="M4.5 7.5v10a3 3 0 0 0 3 3h8"/><path d="m11.5 8 3 2.5-3 2.5"/></symbol>
+  <symbol id="run" viewBox="0 0 16 16"><path d="M5 3.2v9.6l7.5-4.8z"/></symbol>
+  <symbol id="links" viewBox="0 0 16 16"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l2.3-2.3a2.6 2.6 0 0 0-3.7-3.7l-.9.9"/><path d="M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.4 8.9a2.6 2.6 0 0 0 3.7 3.7l.9-.9"/></symbol>
+  <symbol id="log" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.8V8l2.2 1.4"/></symbol>
+  <symbol id="pages" viewBox="0 0 16 16"><rect x="5" y="2.5" width="8.5" height="10" rx="1.5"/><path d="M2.5 5.5v6.2a1.8 1.8 0 0 0 1.8 1.8h6"/></symbol>
+  <symbol id="list" viewBox="0 0 16 16"><path d="M6 4h7.5M6 8h7.5M6 12h7.5"/><path d="M2.8 4h.4M2.8 8h.4M2.8 12h.4"/></symbol>
+  <symbol id="pause" viewBox="0 0 16 16"><path d="M5.5 3.5v9M10.5 3.5v9"/></symbol>
+  <symbol id="stop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1"/></symbol>
+  <symbol id="search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="m10 10 3.5 3.5"/></symbol>
+  <symbol id="chevron" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+</svg>

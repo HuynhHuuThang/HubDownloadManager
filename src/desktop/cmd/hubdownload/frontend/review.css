@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The Review log window (T37), on top of app.css: the extension's review page, moved. */
+
+.title-row { display: flex; align-items: baseline; gap: 12px; }
+.intro { margin: 2px 0 12px; font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; }
+.controls select { color: var(--fg); max-width: 220px; }
+
+input[type="search"], td input[type="text"] {
+  min-height: 28px; padding: 3px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+}
+input[type="search"] { min-width: 220px; flex: 1 1 220px; max-width: 420px; }
+.creds { cursor: pointer; }
+.warning { margin: 0 0 10px; padding: 8px 12px; border-radius: 6px; background: color-mix(in srgb, var(--bad) 9%, transparent); color: var(--bad); }
+.message ul { margin: 6px 0 0; padding-left: 18px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+.message a { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:hover { background: var(--hover); }
+tbody tr.selected { background: var(--select); }
+.pick { width: 28px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td input[type="text"] { width: 100%; min-width: 150px; }
+td input.invalid { border-color: var(--bad); }
+.url { color: var(--muted); font-size: 11.5px; word-break: break-all; margin-top: 2px; }
+.error { color: var(--bad); font-size: 11.5px; margin-top: 2px; }
+.nowrap { white-space: nowrap; }
+.tag { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+.pill { font-size: 11.5px; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.fresh { color: var(--ok); }
+.pill.expiring { color: var(--warn); }
+.pill.expired { color: var(--bad); }
+.pill.unknown { color: var(--muted); }
+.recapture { color: var(--bad); font-size: 11.5px; margin-top: 2px; }
+
+#dialog { width: min(640px, calc(100vw - 32px)); }
+#dialog h2 { margin-bottom: 4px; }
+dialog .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 14px 0; }
+dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+dialog label:has(.wide), dialog label.check { grid-column: 1 / -1; }
+dialog label.check { flex-direction: row; align-items: center; gap: 6px; color: var(--fg); }
+dialog input[type="text"], dialog select { min-height: 30px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--fg); font-size: 13px; }
+dialog input.invalid { border-color: var(--bad); }
+dialog .pair { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+dialog .pair input { width: 100%; }
+dialog .field-error { color: var(--bad); font-size: 11.5px; }
+dialog .error { font-size: 12.5px; }
+@media (max-width: 560px) { dialog .grid { grid-template-columns: 1fr; } }
+.empty { padding: 16px 8px; color: var(--muted); }

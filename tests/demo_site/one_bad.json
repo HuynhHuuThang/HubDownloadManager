@@ -1,0 +1,26 @@
+{
+  "format": "hubdownload.list",
+  "version": 1,
+  "includesCredentials": false,
+  "defaults": {
+    "folder": "demo-t38"
+  },
+  "items": [
+    {
+      "url": "http://127.0.0.1:8765/videos/demo.mp4?n=703",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "one-good.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8765/videos/no-such-file.mp4",
+      "page": "http://127.0.0.1:8765/",
+      "fileName": "one-bad.mp4",
+      "headers": {
+        "Referer": "http://127.0.0.1:8765/"
+      }
+    }
+  ]
+}

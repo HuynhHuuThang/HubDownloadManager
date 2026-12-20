@@ -1,0 +1,69 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubDownload</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="downloads.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="downloads.js"></script>
+</head>
+<body data-page="downloads">
+  <div class="shell">
+    <nav id="sidebar" class="panel sidebar" aria-label="Views and pages"></nav>
+    <main class="panel">
+      <div class="toolbar" role="toolbar" aria-label="Selected downloads">
+        <span class="tools" data-tools="resume pause cancel retry"></span>
+        <span class="tools" data-tools="open reveal"></span>
+        <span class="tools" data-tools="remove trash"></span>
+        <span class="tools"><button type="button" class="tool" id="detailsButton" title="Details" aria-label="Details" data-icon-name="panel"></button></span>
+        <span id="picked" class="picked" role="status"></span>
+        <span class="spacer"></span>
+        <label class="search" data-icon-name="search"><input type="search" id="search" placeholder="Search downloads" aria-label="Search downloads" spellcheck="false"></label>
+      </div>
+      <div class="page-head">
+        <div class="titles">
+          <h1 id="title">All Downloads</h1>
+          <div id="summary" class="summary"></div>
+        </div>
+        <div id="folds" class="actions" hidden>
+          <button type="button" id="unfoldAll">Unfold all</button>
+          <button type="button" id="foldAll">Fold all</button>
+        </div>
+        <div id="tabs" class="tabs" role="group" aria-label="Show"></div>
+        <div id="history" class="actions" hidden>
+          <select id="range" aria-label="Finished"></select>
+          <button type="button" id="clearHistory" class="danger">Clear history…</button>
+        </div>
+      </div>
+      <div id="message" class="message bad" role="alert" hidden><span id="messageText"></span><button type="button" class="tool" id="messageClose" title="Close" aria-label="Close this message" data-icon-name="cancel"></button></div>
+      <div id="tableWrap" class="table-wrap">
+        <table id="table" class="files" tabindex="0" aria-multiselectable="true" hidden>
+          <thead><tr id="heads"></tr></thead>
+          <tbody class="space" aria-hidden="true"><tr><td id="above"></td></tr></tbody>
+          <tbody id="rows"></tbody>
+          <tbody class="space" aria-hidden="true"><tr><td id="below"></td></tr></tbody>
+        </table>
+        <div id="empty" class="empty" hidden>
+          <b id="emptyTitle"></b>
+          <span id="emptyText"></span>
+          <button type="button" id="clearSearch" hidden>Clear search</button>
+        </div>
+      </div>
+      <div id="guide" class="guide" hidden></div>
+      <section id="details" class="details" aria-label="Details" hidden></section>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </main>
+  </div>
+  <footer>
+    <span class="state"><span id="status-dot" class="dot"></span><span id="status-text" role="status">Looking for the engine…</span></span>
+    <span id="status-activity" class="now"></span>
+    <span id="status-limit" class="limit"></span>
+    <span class="spacer"></span>
+    <span id="chrome" class="chrome" hidden></span>
+    <span id="about" class="about"></span>
+  </footer>
+</body>
+</html>

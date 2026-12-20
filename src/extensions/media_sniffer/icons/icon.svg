@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 60 60">
+  <!-- The toolbar icon: the desktop app's icon (src/desktop/cmd/hubdownload/frontend/icon.png) redrawn, without its
+       2-pixel empty edge. The PNGs beside it are this drawing at 16, 32, 48 and 128 pixels; Chrome doesn't take an
+       SVG here. -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#2563eb"/>
+  <path fill="#fff" d="M27 12h10v18h10L32 45.5 17 30h10zM16 50h32v5H16z"/>
+</svg>

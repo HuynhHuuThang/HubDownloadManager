@@ -1,0 +1,16 @@
+{
+  "about": "Offset style: ?start=20 is page 2 with 20 results a page",
+  "scan": {
+    "url": "https://search.example.com/results?q=cats",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://search.example.com/results?q=cats&start=20", "text": "2", "inPager": true },
+      { "href": "https://search.example.com/results?q=cats&start=40", "text": "3", "inPager": true },
+      { "href": "https://search.example.com/results?q=cats&start=60", "text": "4", "inPager": true },
+      { "href": "https://search.example.com/results?q=cats&start=180", "text": "10", "inPager": true }
+    ]
+  },
+  "expect": { "template": "https://search.example.com/results?q=cats&start={n}", "base": 0, "step": 20, "from": 1, "to": 10,
+              "page1Url": "https://search.example.com/results?q=cats", "source": "pager" }
+}

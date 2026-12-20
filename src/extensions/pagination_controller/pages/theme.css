@@ -1,0 +1,139 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* What every page of the controller shares: the colours (the HubDownload desktop window's, light and dark), the top
+   bar, cards, fields, buttons, tables, pills, the progress bar and the (i) tips. */
+
+:root {
+  --canvas: #e6edf7; /* behind the cards */
+  --side: #f2f6fc;
+  --surface: #ffffff;
+  --sunken: #f3f6fa;
+  --hover: #f2f6fc;
+  --fg: #1b2230;
+  --muted: #5a6577;
+  --line: #e1e7ef;
+  --line-strong: #c9d3e0;
+  --accent: #1d5fe0;
+  --accent-fg: #ffffff;
+  --select: #e3ecfd;
+  --ok: #18794a;
+  --bad: #c62f3b;
+  --warn: #8f5a00;
+  --track: #e4eaf2;
+  --done-bar: #7dbf9d;
+  --shadow: 0 8px 28px rgb(24 39 75 / 18%), 0 1px 3px rgb(24 39 75 / 12%);
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --topbar: 50px;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #090d14;
+    --side: #10161f;
+    --surface: #151c27;
+    --sunken: #1b2431;
+    --hover: #1a2330;
+    --fg: #e4eaf3;
+    --muted: #98a5b8;
+    --line: #253040;
+    --line-strong: #3a485c;
+    --accent: #6ba3ff;
+    --accent-fg: #0a1424;
+    --select: #1d3050;
+    --ok: #58c98c;
+    --bad: #ff7b83;
+    --warn: #e0a94a;
+    --track: #283445;
+    --done-bar: #3c7f5d;
+    --shadow: 0 10px 32px rgb(0 0 0 / 55%), 0 0 0 1px rgb(255 255 255 / 5%);
+  }
+}
+
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+[hidden] { display: none !important; } /* class rules below set display; hidden must still hide */
+html { scrollbar-gutter: stable; }
+body { margin: 0; background: var(--canvas); color: var(--fg); font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+h1, h2, p { margin: 0; }
+h2 { font-size: 14px; font-weight: 600; }
+a { color: var(--accent); }
+code { font-family: var(--mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.icon { display: block; width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hint { color: var(--muted); font-size: 12px; }
+.error { color: var(--bad); }
+.ok { color: var(--ok); }
+.spacer { flex: 1; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- The top bar ---------- */
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: var(--topbar); padding: 0 20px; background: var(--side); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.brand .icon { width: 26px; height: 26px; padding: 4px; border-radius: 7px; background: var(--accent); color: var(--accent-fg); }
+.topbar nav { display: flex; gap: 4px; }
+.nav-link { display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 12px; border-radius: 6px; color: inherit; text-decoration: none; }
+.nav-link .icon { color: var(--muted); }
+.nav-link:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.nav-link[aria-current] { background: var(--select); font-weight: 600; }
+.nav-link[aria-current] .icon { color: var(--accent); }
+
+.page { max-width: 1180px; margin: 0 auto; padding: 14px 16px 32px; }
+.card { border-radius: 10px; background: var(--surface); padding: 16px 18px; }
+
+/* ---------- Fields ---------- */
+button, input, select, textarea { font: inherit; color: inherit; }
+input[type="text"], input[type="search"], input[type="number"], textarea, select { min-height: 32px; padding: 5px 9px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+input[type="text"], textarea { width: 100%; font-family: var(--mono); font-size: 12.5px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+:is(input, textarea):not([type="checkbox"], [type="radio"]):focus { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); outline-offset: 0; }
+:is(input, textarea).bad { border-color: var(--bad); outline: 1px solid var(--bad); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.with-button { display: flex; gap: 8px; }
+.with-button input { flex: 1; min-width: 0; }
+
+/* A name with its (i): pages/term_tips.js draws both from lib/terms.js. */
+[data-term] { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 500; }
+button.info { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: help; }
+button.info::before { content: "i"; display: grid; place-items: center; width: 14px; height: 14px; border: 1.2px solid currentColor; border-radius: 50%; font: italic 600 10px/1 Georgia, serif; }
+button.info:hover, button.info[aria-expanded="true"] { color: var(--accent); background: none; }
+.tip { position: fixed; inset: auto; width: max-content; max-width: min(300px, calc(100vw - 16px)); margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); font-size: 12.5px; line-height: 1.45; }
+.tip strong { display: block; margin-bottom: 2px; }
+.tip code { display: block; margin-top: 6px; padding: 4px 7px; border-radius: 5px; background: var(--sunken); font-size: 12px; overflow-wrap: anywhere; }
+.tip .limits { margin-top: 6px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Buttons ---------- */
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 4px 13px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .65; color: var(--muted); cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+button.primary:hover:not(:disabled) { color: var(--accent-fg); filter: brightness(1.08); }
+button.primary:disabled { background: var(--sunken); border-color: var(--line); color: var(--muted); }
+button.danger { color: var(--bad); }
+button.danger:hover:not(:disabled) { border-color: var(--bad); color: var(--bad); }
+button.danger:disabled { color: var(--muted); }
+button.link { min-height: 24px; padding: 2px 4px; border: 0; background: none; color: var(--accent); }
+button.link:hover:not(:disabled) { text-decoration: underline; }
+button.link.danger { color: var(--bad); }
+button.link:disabled { color: var(--muted); }
+
+/* ---------- Tables, states, progress ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 8px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tbody tr:hover { background: var(--hover); }
+td.num { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.url { min-width: 220px; font: 12px/1.6 var(--mono); overflow-wrap: anywhere; }
+td.when { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; color: var(--muted); }
+.state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.state.good { color: var(--ok); }
+.state.bad { color: var(--bad); }
+.state.busy { color: var(--accent); font-weight: 600; }
+.state:is(.good, .bad, .busy)::before { background: currentColor; }
+.bar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--track); }
+.bar i { height: 100%; transition: width .3s; }
+.bar .good { background: var(--done-bar); }
+.bar .bad { background: var(--bad); }
+.bar .busy { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }

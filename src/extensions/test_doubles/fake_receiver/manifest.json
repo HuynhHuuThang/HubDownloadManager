@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Fake receiver (Pagination Controller, dev)",
+  "version": "0.1.0",
+  "description": "Stands in for HubDownload: answers the hubdl-pages protocol in a mode you pick. For testing the Pagination Controller only.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtw6JQRMGAVeQn1/cR9TY/YOJP5i/qzihAgdwSoeQKYL/ZyADpCtwDhTK4axeWUDhjeu6GJeEZ59drKSC9lYqs+WuKOC+sJAUadcfW5KvJUMnH7A30t9fjAFROJkEv2GcMscIrpyAXioosL6b9lM2eq1dHRR/QcZ3XIHbUzmzMz3MxuBum4fImTOANxUFMEqMNBnhYQG2CetynoB2nBwlYrJGqwHqCTay1movBnSDqymgIFFKRZtAVVHGTd4OUXytZkid3hNLtMbG8vanbkt4/Z4JHbMjFCD9C93VKRMzJTwXvwUjRJl9WcXUGQFMr34B3Dda0wy8fGani+vM6nOpzwIDAQAB",
+  "permissions": ["storage", "alarms"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Fake receiver", "default_popup": "popup.html" }
+}

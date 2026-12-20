@@ -1,0 +1,19 @@
+{
+  "about": "Number links to another site (a sponsor's 1 2 3) are ignored",
+  "scan": {
+    "url": "https://example.com/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://ads.example.net/c/1", "text": "1", "inPager": false },
+      { "href": "https://ads.example.net/c/2", "text": "2", "inPager": false },
+      { "href": "https://ads.example.net/c/3", "text": "3", "inPager": false },
+      { "href": "https://ads.example.net/c/4", "text": "4", "inPager": false },
+      { "href": "https://example.com/page/2/", "text": "2", "inPager": false },
+      { "href": "https://example.com/page/3/", "text": "3", "inPager": false },
+      { "href": "https://example.com/page/20/", "text": "20", "inPager": false }
+    ]
+  },
+  "expect": { "template": "https://example.com/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 20,
+              "page1Url": "https://example.com/", "source": "pager" }
+}

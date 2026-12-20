@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package bridge
+
+import (
+	"errors"
+
+	"golang.org/x/sys/windows/registry"
+)
+
+// ChromeRegistry is Chrome's per-user list of native hosts,
+// HKCU\Software\Google\Chrome\NativeMessagingHosts. Per-user needs no administrator rights.
+//
+// Run from a normal terminal: an MSIX-packaged app (Claude desktop is one) gives the programs it
+// starts a private copy of HKCU, which Chrome never reads. A program inside can't tell (it has no
+// package identity of its own; checked 2026-11-06), so `hubdl install` says so instead.
+func ChromeRegistry() Registry { return hkcu{base: `Software\Google\Chrome\NativeMessagingHosts`} }
+
+type hkcu struct{ base string }
+
+func (h hkcu) Set(name, manifestPath string) error {
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, h.base+`\`+name, registry.SET_VALUE)
+	if err != nil {
+		return err
+	}
+	defer k.Close()
+	return k.SetStringValue("", manifestPath)
+}
+
+func (h hkcu) Delete(name string) (bool, error) {
+	err := registry.DeleteKey(registry.CURRENT_USER, h.base+`\`+name)
+	if errors.Is(err, registry.ErrNotExist) {
+		return false, nil
+	}
+	return err == nil, err
+}
+
+func (h hkcu) Where(name string) string { return `HKCU\` + h.base + `\` + name }

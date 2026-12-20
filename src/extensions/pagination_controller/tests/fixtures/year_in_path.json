@@ -1,0 +1,16 @@
+{
+  "about": "A year in the path stays as it is; only the page number becomes {n}",
+  "scan": {
+    "url": "https://news.example.com/2024/archive/",
+    "relNext": null,
+    "relPrev": null,
+    "anchors": [
+      { "href": "https://news.example.com/2024/archive/page/2/", "text": "2", "inPager": true },
+      { "href": "https://news.example.com/2024/archive/page/3/", "text": "3", "inPager": true },
+      { "href": "https://news.example.com/2024/archive/page/15/", "text": "15", "inPager": true },
+      { "href": "https://news.example.com/2023/archive/", "text": "2023", "inPager": false }
+    ]
+  },
+  "expect": { "template": "https://news.example.com/2024/archive/page/{n}/", "base": 1, "step": 1, "from": 1, "to": 15,
+              "page1Url": "https://news.example.com/2024/archive/", "source": "pager" }
+}

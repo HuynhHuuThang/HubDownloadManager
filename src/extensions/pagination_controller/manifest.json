@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Pagination Controller",
+  "version": "0.3.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzUiaNgegu75MU3Zc9hQ+o+c6v1WS08wqj/vRo4WgK9J8hPqZmbyRTK9sZVgMXUtj6swv1FwvqGhJir38f4ISQ4880DQ+V8Xp5cBLChNhH1PKHcpMvJLyhjGTulbOYSUOFB8VjA3cIzIkKINBIx7CSIA2pfwhQ3J3wNtSw6K13KnWHtaTMTa851vGmAbb4ZyR/CMUpqg1qd9PZr21g/Vy8zkLqXsHtHPpHKYtir0vAOt8IJrRaF3l7QXJ/JprDv7Zk/TIuuVC27H4ONa7wLtJus5jufzQz+2GZc//pVYm+7tWxmDvT8neFjpDBzhOE4FqIbVE8h+zNflqNugXla9eWwIDAQAB",
+  "description": "Finds a site's pagination pages, opens them under your rules, and tells HubDownload when each page is ready.",
+  "icons": {
+    "16": "icons/icon_16.png",
+    "32": "icons/icon_32.png",
+    "48": "icons/icon_48.png",
+    "128": "icons/icon_128.png"
+  },
+  "permissions": ["storage", "unlimitedStorage", "alarms", "tabs", "webNavigation", "scripting", "activeTab"],
+  "optional_host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Pagination Controller",
+    "default_icon": {
+      "16": "icons/icon_16.png",
+      "32": "icons/icon_32.png"
+    },
+    "default_popup": "pages/popup.html"
+  }
+}
