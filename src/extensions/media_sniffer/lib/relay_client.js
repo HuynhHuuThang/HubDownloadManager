@@ -17,6 +17,9 @@
 // the resolve (its tab closes) and nothing more is sent for it.
 
 export const HOST_NAME = 'com.hubdownload.relay';
+// What the popup and the Pagination Controller are told when Chrome has no HubDownload relay registered.
+export const NOT_REGISTERED = "HubDownload isn't connected to Chrome yet: open the HubDownload app once";
+
 const NOT_INSTALLED = /not found|not registered/i; // Chrome: "Specified native messaging host not found."
 
 export class RelayClient {

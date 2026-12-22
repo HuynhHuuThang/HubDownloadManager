@@ -4,7 +4,7 @@
 // The rules live in lib/ (tested with node --test); this file only wires them to chrome.*.
 
 import { classify, getHeader, totalSize, withoutCookies, emptyTab, addToTab } from './lib/detect.js';
-import { RelayClient, HOST_NAME } from './lib/relay_client.js';
+import { RelayClient, HOST_NAME, NOT_REGISTERED } from './lib/relay_client.js';
 import { cookiesFor } from './lib/cookies.js';
 import { oneItemBatch, addResult } from './lib/download.js';
 import { TabResolver, isChallenge } from './lib/tab_resolver.js';
@@ -346,7 +346,7 @@ async function relayReady() {
   for (let waited = 0; relay.status.relay === 'connecting' && waited < 3000; waited += 100) await sleep(100);
   const { relay: state, error, notInstalled } = relay.status;
   if (state === 'connected') return { ok: true };
-  if (notInstalled) return { ok: false, message: "HubDownload's relay isn't installed: run hubdl install, then restart Chrome" };
+  if (notInstalled) return { ok: false, message: NOT_REGISTERED };
   return { ok: false, message: `HubDownload's relay isn't connected${error ? `: ${error}` : ''}` };
 }
 

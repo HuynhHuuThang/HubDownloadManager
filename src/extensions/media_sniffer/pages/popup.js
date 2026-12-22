@@ -5,6 +5,7 @@
 
 import { streamCount } from '../lib/detect.js';
 import { fileNameOf } from '../lib/log.js';
+import { NOT_REGISTERED } from '../lib/relay_client.js';
 
 const listEl = document.getElementById('list');
 const engineEl = document.getElementById('engine');
@@ -39,7 +40,7 @@ function engineText(status) {
     case 'connecting':
       return ['Connecting to HubDownload…', ''];
     case 'down':
-      if (status.notInstalled) return ['HubDownload isn\'t installed for Chrome: run hubdl install --extension-id ' + chrome.runtime.id, 'bad'];
+      if (status.notInstalled) return [NOT_REGISTERED, 'bad'];
       return [`HubDownload relay stopped${status.error ? `: ${status.error}` : ''}. Trying again…`, 'bad'];
     case 'connected':
       if (!status.engine) return ['Connected; waiting for the engine…', ''];

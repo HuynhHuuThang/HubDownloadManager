@@ -10,6 +10,8 @@ import { test as nodeTest, before } from 'node:test';
 // A call that never settles must fail the run, not hang it.
 const test = (name, fn) => nodeTest(name, { timeout: 5000 }, fn);
 import assert from 'node:assert/strict';
+import { NOT_REGISTERED } from '../lib/relay_client.js';
+import { refuse } from '../lib/protocol.js';
 
 function event() {
   const fns = [];
@@ -790,4 +792,14 @@ test('a restarted worker resumes a page it left collecting', async () => {
   const done = toControllers.slice(before).find(t => t.message.pageId === 'p4' && t.message.type === 'done')?.message;
   assert.equal(done?.message, '1 file queued');
   assert.ok(!port.posted.some(m => m.type === 'api' && m.path === '/batches' && m.method === 'POST' && m.body.name.endsWith(' p4')));
+});
+
+test("a go while Chrome has no relay registered is refused with the text that says to open the app", async () => {
+  const port = ports.at(-1);
+  chrome.runtime.lastError = { message: 'Specified native messaging host not found.' };
+  port.onDisconnect.fire(port);
+  chrome.runtime.lastError = undefined;
+  await settle();
+  assert.equal(session.relay.notInstalled, true);
+  assert.deepEqual(await external(pageGo('p31', 4141, 3)), refuse('not_ready', NOT_REGISTERED));
 });
