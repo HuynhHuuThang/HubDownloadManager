@@ -32,6 +32,13 @@
         </form>
       </section>
 
+      <!-- HubDownload registers itself with Chrome at every start (docs/design/chrome_auto_registration.md); this says how it went. -->
+      <section class="card" aria-labelledby="chrome-title">
+        <h2 id="chrome-title">Chrome</h2>
+        <p id="chrome-link" class="chrome-link" role="status"></p>
+        <p id="chrome-hint" class="hint" hidden></p>
+      </section>
+
       <!-- Spec contract 15.5: the Pagination Controller, a separate extension, tells HubDownload when a page is ready.
            Kept in the engine (pages.json); the extension's receiver reads it through the relay on every message. -->
       <section class="card pages" aria-labelledby="pages-title">

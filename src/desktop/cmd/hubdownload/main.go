@@ -14,7 +14,6 @@ package main
 import (
 	"context"
 	"embed"
-	"errors"
 	"fmt"
 	"io/fs"
 	"log"
@@ -27,6 +26,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/events"
 	"github.com/wailsapp/wails/v3/pkg/services/notifications"
 
+	"github.com/HuynhHuuThang/HubDownloadManager/src/desktop/internal/bridge"
 	"github.com/HuynhHuuThang/HubDownloadManager/src/desktop/internal/client"
 	"github.com/HuynhHuuThang/HubDownloadManager/src/desktop/internal/store"
 	ver "github.com/HuynhHuuThang/HubDownloadManager/src/desktop/internal/version"
@@ -63,8 +63,14 @@ func main() {
 		log.Printf("start with Windows: %v", err)
 	}
 
-	var window *application.WebviewWindow
+	// Chrome: make its registration right at every start, so no terminal step is needed.
 	service := &App{link: engine}
+	if err := registerWithChrome(exe, dir, os.Getenv(store.DirEnv), bridge.ChromeRegistry()); err != nil {
+		log.Printf("register with Chrome: %v", err)
+		service.chromeProblem = err.Error()
+	}
+
+	var window *application.WebviewWindow
 	notes := notifications.New()
 	app := application.New(application.Options{
 		Name:        "HubDownload",
@@ -289,9 +295,9 @@ func startEngine(dir string) error {
 	if err != nil {
 		return err
 	}
-	hubdl := filepath.Join(filepath.Dir(exe), "hubdl.exe")
-	if _, err := os.Stat(hubdl); err != nil {
-		return errors.New("hubdl.exe isn't next to hubdownload.exe (" + filepath.Dir(exe) + ")")
+	hubdl, err := findHubdl(exe)
+	if err != nil {
+		return err
 	}
 	return client.StartEngine(hubdl, dir)
 }
