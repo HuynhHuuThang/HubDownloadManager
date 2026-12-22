@@ -65,11 +65,14 @@ Each step says what to press and what you should see (**Pass:**). Note anything 
 
 ## Check 5: no `hubdl.exe` beside the app
 
-1. Exit the app from the tray. Move `hubdl.exe` out of the folder you opened the app from.
-2. Open `hubdownload.exe` there.
+1. Exit the app from the tray and close Chrome completely (Windows won't move `hubdl.exe` while Chrome's relay or
+   the engine is running it). Move `hubdl.exe` out of the folder you opened the app from.
+2. With Chrome still closed, open `hubdownload.exe` there.
    **Pass:** the app opens normally, and Settings → **Chrome** says *HubDownload couldn't register itself with Chrome:*
-   followed by the reason (the missing `hubdl.exe`).
-3. Put `hubdl.exe` back and open the app again. **Pass:** the line returns to *Connected to Chrome* or *Ready…*.
+   followed by the reason (the missing `hubdl.exe`). (While Chrome is connected the line says *Connected to Chrome*
+   instead, so this can only be seen with Chrome closed.)
+3. Exit the app from the tray, put `hubdl.exe` back, open the app again, then open Chrome.
+   **Pass:** the line goes back to *Ready…* while Chrome is closed, and to *Connected to Chrome* once Chrome is open.
 
 ## After
 
