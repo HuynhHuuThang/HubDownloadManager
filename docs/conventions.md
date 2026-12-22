@@ -126,7 +126,7 @@ Each main extension has a fixed `"key"` in its manifest, so Chrome gives it the 
 | Pagination Controller | `aiebajklkpbfjgiikjmblcdoegkbdgdp` |
 | Fake receiver (test double) | `emfbbknpnbdfpgemdjnlfcljbojgopdm` |
 
-`hubdl install` registers the relay for the media sniffer's ID, and the controller's *Receiver ID* and HubDownload's
+The desktop app registers the relay for the media sniffer's ID at every start (`hubdl install` is the fallback), and the controller's *Receiver ID* and HubDownload's
 *Allowed controllers* hold these IDs. A manifest test checks each key still gives its ID: changing a key changes the
 ID everyone pasted, so don't.
 

@@ -13,7 +13,7 @@ extension ──connectNative("com.hubdownload.relay")──► hubdl.exe chrome
                                                                         hubdl serve (the engine)
 ```
 
-- **Chrome starts the relay** from the host manifest that `hubdl install` registers. Chrome passes the
+- **Chrome starts the relay** from the host manifest that the desktop app registers at every start (`hubdl install` is the fallback). Chrome passes the
   extension's origin as the first argument and no subcommand, so `hubdl` treats a first argument starting with
   `chrome-extension://` as `native-host`.
 - **One relay per port.** Each `connectNative` starts its own relay; it exits when the port closes (stdin ends).

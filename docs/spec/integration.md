@@ -115,7 +115,7 @@ work waits for it (15.3).
 > read in `pagesSettings` and uses it when the engine can't answer within 2 s, so hello, status and cancel are still
 > answered while the engine starts. Settings an extension 1.5.0 saved move to the engine once, while it has never
 > saved any (read when Chrome connects to the engine, and on every message). Each activity line goes to the engine without waiting (a line that can't be sent is lost); `pagesLog` is
-> removed. *HubDownload's extension ID* comes from the native host manifest (`hubdl install <id>`). The rules below
+> removed. *HubDownload's extension ID* comes from the native host manifest, which the desktop app registers itself for the Media Sniffer's fixed ID (`hubdl install` is the fallback; [`chrome_auto_registration.md`](../design/chrome_auto_registration.md)). The Controller's IDs (*Receiver ID*, *Allowed controllers*) are still pasted by hand. The rules below
 > are unchanged otherwise.
 
 A new section **Pagination Controller** on the extension's Settings page, saved in `chrome.storage.local`, working
