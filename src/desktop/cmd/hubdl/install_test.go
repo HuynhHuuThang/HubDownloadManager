@@ -60,7 +60,7 @@ func TestInstallCommand(t *testing.T) {
 		}
 	}
 
-	const note = "Opening the HubDownload app registers it again."
+	const note = "Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on."
 	out.Reset()
 	if code := uninstall(env, nil); code != 0 || !strings.Contains(out.String(), "Removed "+manifest) || len(reg) != 0 {
 		t.Fatalf("uninstall: exit %d, registry %v\n%s", code, reg, out)

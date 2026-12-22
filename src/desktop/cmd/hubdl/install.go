@@ -120,7 +120,7 @@ func uninstall(e installEnv, args []string) int {
 	if len(removed) == 0 {
 		fmt.Fprintln(e.stdout, "Nothing to remove: the relay isn't registered.")
 	} else {
-		fmt.Fprintln(e.stdout, "Opening the HubDownload app registers it again.")
+		fmt.Fprintln(e.stdout, "Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on.")
 	}
 	return 0
 }

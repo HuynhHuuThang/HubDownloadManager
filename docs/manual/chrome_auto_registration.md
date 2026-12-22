@@ -29,7 +29,7 @@ Each step says what to press and what you should see (**Pass:**). Note anything 
 ## Check 1: nothing registered yet
 
 1. Close Chrome completely. In a Start-menu PowerShell run `.\bin\hubdl.exe uninstall`.
-   **Pass:** it ends with *Opening the HubDownload app registers it again.*
+   **Pass:** it ends with *Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on.*
 2. Open Chrome, then the HubDownload popup from the toolbar.
    **Pass:** it says *HubDownload isn't connected to Chrome yet: open the HubDownload app once*, with no command and
    no ID in it.
@@ -58,10 +58,11 @@ Each step says what to press and what you should see (**Pass:**). Note anything 
 
 ## Check 4: moving `bin\` elsewhere
 
-1. Exit the app from the tray and close Chrome. Copy the whole `bin\` folder to `C:\Temp\hub bin\` (a name with a space).
-2. Open `C:\Temp\hub bin\hubdownload.exe` from Explorer, then Chrome and the popup.
-   **Pass:** the popup connects again (within a minute) and Settings says *Connected to Chrome*. The relay Chrome
-   starts is now the one in `C:\Temp\hub bin\` (Task Manager, **Details**, `hubdl.exe`, *Open file location*).
+1. Exit the app from the tray and close Chrome. Copy the whole `bin\` folder to `C:\Temp\Tải về & công cụ\` (a name with spaces, an `&`
+   and Vietnamese letters).
+2. Open `C:\Temp\Tải về & công cụ\hubdownload.exe` from Explorer, then Chrome and the popup.
+   **Pass:** the popup connects again (within a minute) and Settings says *Connected to Chrome*: Chrome must connect from that folder. The relay Chrome
+   starts is now the one in `C:\Temp\Tải về & công cụ\` (Task Manager, **Details**, `hubdl.exe`, *Open file location*).
 
 ## Check 5: no `hubdl.exe` beside the app
 
@@ -78,7 +79,7 @@ Each step says what to press and what you should see (**Pass:**). Note anything 
 
 - Fallback still works: close Chrome, `.\bin\hubdl.exe uninstall`, then `.\bin\hubdl.exe install` (no ID).
   **Pass:** it registers, and the popup connects once Chrome is open.
-- Remove the `C:\Temp\hub bin\` copy, and open the app from your clone once so Chrome points at it again.
+- Remove the `C:\Temp\Tải về & công cụ\` copy, and open the app from your clone once so Chrome points at it again.
 
 ## Results
 

@@ -63,7 +63,9 @@ func main() {
 		log.Printf("start with Windows: %v", err)
 	}
 
-	// Chrome: make its registration right at every start, so no terminal step is needed.
+	// Chrome: make its registration right at every start, so no terminal step is needed. This runs
+	// before application.New on purpose: Wails' single instance makes a second launch exit inside
+	// application.New, and that second launch is how the user re-registers ("open the app once").
 	service := &App{link: engine}
 	if err := registerWithChrome(exe, dir, os.Getenv(store.DirEnv), bridge.ChromeRegistry()); err != nil {
 		log.Printf("register with Chrome: %v", err)

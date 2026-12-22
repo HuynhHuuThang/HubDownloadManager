@@ -29,8 +29,8 @@ import (
 const (
 	SettingsFile = "pages.json"
 	ActivityFile = "pages-activity.json"
-	// RelayManifest is the native messaging host's manifest that `hubdl install` writes into the
-	// data folder (bridge.HostName + ".json", checked by bridge's tests): its allowed_origins are the extension IDs Chrome
+	// RelayManifest is the native messaging host's manifest that the app writes into the
+	// data folder at start (or `hubdl install` does) (bridge.HostName + ".json", checked by bridge's tests): its allowed_origins are the extension IDs Chrome
 	// lets talk to the relay, which is the ID to paste into the controller.
 	RelayManifest = "com.hubdownload.relay.json"
 
@@ -237,7 +237,7 @@ func (b *Book) Clear() error {
 	return nil
 }
 
-// ReceiverIDs are the extension IDs the relay is installed for (`hubdl install <id>`): what to
+// ReceiverIDs are the extension IDs the relay is registered for (written by the app at start, or by `hubdl install`): what to
 // paste into the controller's Receiver ID. None when HubDownload isn't installed for Chrome.
 func (b *Book) ReceiverIDs() []string {
 	data, err := os.ReadFile(filepath.Join(b.dir, RelayManifest))

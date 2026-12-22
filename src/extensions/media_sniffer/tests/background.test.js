@@ -794,6 +794,7 @@ test('a restarted worker resumes a page it left collecting', async () => {
   assert.ok(!port.posted.some(m => m.type === 'api' && m.path === '/batches' && m.method === 'POST' && m.body.name.endsWith(' p4')));
 });
 
+// This leaves the relay notInstalled: a test added after it must reset that.
 test("a go while Chrome has no relay registered is refused with the text that says to open the app", async () => {
   const port = ports.at(-1);
   chrome.runtime.lastError = { message: 'Specified native messaging host not found.' };

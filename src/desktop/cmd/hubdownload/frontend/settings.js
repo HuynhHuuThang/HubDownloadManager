@@ -284,18 +284,18 @@ function showActivity(log) {
 
 // --- Chrome ---
 
-const chrome = { line: getElement("chrome-link"), hint: getElement("chrome-hint"), shown: null };
+const chromeSection = { line: getElement("chrome-link"), hint: getElement("chrome-hint"), shown: null };
 
 // showChrome says whether HubDownload is registered with Chrome and Chrome is connected. The page changes only when the words do.
 function showChrome(link) {
   const { text, tone, hint } = chromeLinkText(link);
   const key = JSON.stringify([text, tone, hint]);
-  if (key === chrome.shown) return;
-  chrome.shown = key;
-  chrome.line.textContent = text;
-  chrome.line.className = `chrome-link${tone ? ` ${tone}` : ""}`;
-  chrome.hint.textContent = hint;
-  chrome.hint.hidden = !hint;
+  if (key === chromeSection.shown) return;
+  chromeSection.shown = key;
+  chromeSection.line.textContent = text;
+  chromeSection.line.className = `chrome-link${tone ? ` ${tone}` : ""}`;
+  chromeSection.hint.textContent = hint;
+  chromeSection.hint.hidden = !hint;
 }
 
 async function refreshChrome() {
@@ -352,4 +352,5 @@ async function load() {
 pages.allowed.disabled = pages.wait.disabled = true;
 build();
 load();
+refreshChrome(); // on its own: the Chrome line mustn't wait for the activity list
 refreshActivity();

@@ -125,8 +125,8 @@ Open a new terminal afterward so `ffmpeg` is on `PATH`. Verify detection in the 
 > **Moving binaries, multiple Chrome profiles, or uninstalling**
 > - After moving `bin\`, open the app again from its new place: it registers the `hubdl.exe` beside it.
 > - The app doesn't register when `HUBDL_DIR` is set (a test or a second data folder).
-> - **Fallback**, if the app can't register itself: from a Start-menu PowerShell, run `.\bin\hubdl.exe install`. For a copy of the extension with another ID, give the IDs: `.\bin\hubdl.exe install --extension-id <id1> --extension-id <id2>` registers exactly those.
-> - To remove Chrome's registration without deleting your downloads or settings: `.\bin\hubdl.exe uninstall`. Opening the app registers it again.
+> - **Fallback**, if the app can't register itself: from a Start-menu PowerShell, run `.\bin\hubdl.exe install`. For a copy of the extension with another ID, give the IDs: `.\bin\hubdl.exe install --extension-id <id1> --extension-id <id2>` registers exactly those, until the app's next start adds HubDownload's own ID back.
+> - To remove Chrome's registration without deleting your downloads or settings: `.\bin\hubdl.exe uninstall`. Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on.
 
 ---
 
