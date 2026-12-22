@@ -3,6 +3,10 @@
 package bridge
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
@@ -17,14 +21,21 @@ import (
 type fakeRegistry struct {
 	keys   map[string]string
 	setErr error
+	sets   int
 }
 
 func (f *fakeRegistry) Set(name, value string) error {
 	if f.setErr != nil {
 		return f.setErr
 	}
+	f.sets++
 	f.keys[name] = value
 	return nil
+}
+
+func (f *fakeRegistry) Get(name string) (string, bool, error) {
+	v, ok := f.keys[name]
+	return v, ok, nil
 }
 
 func (f *fakeRegistry) Delete(name string) (bool, error) {
@@ -166,5 +177,207 @@ func TestUninstall(t *testing.T) {
 func TestPagesReadsTheManifestInstallWrites(t *testing.T) {
 	if pages.RelayManifest != HostName+".json" {
 		t.Fatalf("pages.RelayManifest %q isn't %q", pages.RelayManifest, HostName+".json")
+	}
+}
+
+func manifestPath(in Installer) string { return filepath.Join(in.Dir, HostName+".json") }
+
+func readManifest(t *testing.T, in Installer) Manifest {
+	t.Helper()
+	data, err := os.ReadFile(manifestPath(in))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m Manifest
+	if err := json.Unmarshal(data, &m); err != nil {
+		t.Fatalf("manifest isn't JSON: %v\n%s", err, data)
+	}
+	return m
+}
+
+func origin(id string) string { return "chrome-extension://" + id + "/" }
+
+// MediaSnifferID is the id Chrome derives from the extension's manifest key: the first 32 hex
+// digits of the key's SHA-256, with 0-f written as a-p.
+func TestMediaSnifferIDMatchesItsKey(t *testing.T) {
+	data, err := os.ReadFile("../../../extensions/media_sniffer/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct {
+		Key string `json:"key"`
+	}
+	if err := json.Unmarshal(data, &m); err != nil {
+		t.Fatal(err)
+	}
+	der, err := base64.StdEncoding.DecodeString(m.Key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(der)
+	hexed := hex.EncodeToString(sum[:])[:32]
+	id := make([]byte, 32)
+	for i := range id {
+		d := hexed[i]
+		if d >= 'a' {
+			d = d - 'a' + 10
+		} else {
+			d -= '0'
+		}
+		id[i] = 'a' + d
+	}
+	if string(id) != MediaSnifferID {
+		t.Fatalf("key gives %s, MediaSnifferID is %s", id, MediaSnifferID)
+	}
+}
+
+func TestEnsureRegistersFromNothing(t *testing.T) {
+	in, reg := setup(t)
+	changed, err := in.Ensure()
+	if err != nil || !changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	if reg.keys[HostName] != manifestPath(in) {
+		t.Fatalf("registry %v", reg.keys)
+	}
+	m := readManifest(t, in)
+	if m.Path != in.Exe || strings.Join(m.AllowedOrigins, " ") != origin(MediaSnifferID) {
+		t.Fatalf("manifest %+v", m)
+	}
+}
+
+func TestEnsureLeavesARightRegistrationAlone(t *testing.T) {
+	in, reg := setup(t)
+	if _, err := in.Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(manifestPath(in))
+	fi, _ := os.Stat(manifestPath(in))
+	changed, err := in.Ensure()
+	if err != nil || changed {
+		t.Fatalf("second Ensure: %v, %v", changed, err)
+	}
+	after, _ := os.ReadFile(manifestPath(in))
+	fi2, _ := os.Stat(manifestPath(in))
+	if reg.sets != 1 || !bytes.Equal(before, after) || !fi.ModTime().Equal(fi2.ModTime()) {
+		t.Fatalf("a right registration was rewritten: sets %d", reg.sets)
+	}
+}
+
+func TestEnsureRepairs(t *testing.T) {
+	for name, damage := range map[string]func(in Installer, reg *fakeRegistry){
+		"key gone":        func(in Installer, reg *fakeRegistry) { delete(reg.keys, HostName) },
+		"key elsewhere":   func(in Installer, reg *fakeRegistry) { reg.keys[HostName] = `C:\other\x.json` },
+		"manifest gone":   func(in Installer, reg *fakeRegistry) { os.Remove(manifestPath(in)) },
+		"another exe":     func(in Installer, reg *fakeRegistry) { rewriteManifestPath(t, in, `C:\old\hubdl.exe`) },
+		"broken manifest": func(in Installer, reg *fakeRegistry) { os.WriteFile(manifestPath(in), []byte("{broken"), 0o600) },
+		"empty manifest":  func(in Installer, reg *fakeRegistry) { os.WriteFile(manifestPath(in), nil, 0o600) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			in, reg := setup(t)
+			if _, err := in.Ensure(); err != nil {
+				t.Fatal(err)
+			}
+			damage(in, reg)
+			changed, err := in.Ensure()
+			if err != nil || !changed {
+				t.Fatalf("Ensure: %v, %v", changed, err)
+			}
+			m := readManifest(t, in)
+			if reg.keys[HostName] != manifestPath(in) || m.Path != in.Exe ||
+				strings.Join(m.AllowedOrigins, " ") != origin(MediaSnifferID) {
+				t.Fatalf("not repaired: %v %+v", reg.keys, m)
+			}
+			if again, err := in.Ensure(); err != nil || again {
+				t.Fatalf("after repair: %v, %v", again, err)
+			}
+		})
+	}
+}
+
+func rewriteManifestPath(t *testing.T, in Installer, path string) {
+	t.Helper()
+	m := readManifest(t, in)
+	m.Path = path
+	data, _ := json.MarshalIndent(m, "", "  ")
+	if err := os.WriteFile(manifestPath(in), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestEnsureKeepsOtherIDs(t *testing.T) {
+	in, _ := setup(t)
+	if _, err := in.Install([]string{idA, idB}); err != nil {
+		t.Fatal(err)
+	}
+	m := readManifest(t, in)
+	m.AllowedOrigins = append(m.AllowedOrigins, "chrome-extension://nope/")
+	data, _ := json.MarshalIndent(m, "", "  ")
+	os.WriteFile(manifestPath(in), data, 0o600)
+
+	if changed, err := in.Ensure(); err != nil || !changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	got := strings.Join(readManifest(t, in).AllowedOrigins, " ")
+	if want := origin(idA) + " " + origin(idB) + " " + origin(MediaSnifferID); got != want {
+		t.Fatalf("origins %q, want %q", got, want)
+	}
+}
+
+func TestEnsureKeepsTheOldOneWhenRefused(t *testing.T) {
+	in, reg := setup(t)
+	if _, err := in.Install([]string{idA}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(manifestPath(in))
+	// The key is gone too, so Ensure has to write the registry as well as the file.
+	delete(reg.keys, HostName)
+	reg.setErr = errors.New("access denied")
+	newExe := filepath.Join(t.TempDir(), "hubdl.exe")
+	os.WriteFile(newExe, []byte("MZ"), 0o755)
+	in.Exe = newExe
+
+	changed, err := in.Ensure()
+	if err == nil || !strings.Contains(err.Error(), "access denied") || changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	after, _ := os.ReadFile(manifestPath(in))
+	if !bytes.Equal(before, after) {
+		t.Fatalf("the old manifest was lost:\n%s\nnow\n%s", before, after)
+	}
+	if leftovers, _ := filepath.Glob(filepath.Join(in.Dir, "*.tmp")); len(leftovers) > 0 {
+		t.Fatalf("temp files left: %v", leftovers)
+	}
+}
+
+func TestEnsureRefusesABadExe(t *testing.T) {
+	in, reg := setup(t)
+	in.Exe = filepath.Join(t.TempDir(), "gone.exe")
+	changed, err := in.Ensure()
+	if err == nil || changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	if len(reg.keys) != 0 {
+		t.Fatalf("registry written: %v", reg.keys)
+	}
+	if files, _ := os.ReadDir(in.Dir); len(files) != 0 {
+		t.Fatalf("files written: %v", files)
+	}
+}
+
+func TestEnsureOddFolder(t *testing.T) {
+	in, _ := setup(t)
+	dir := filepath.Join(t.TempDir(), "Tải về & công cụ")
+	os.MkdirAll(dir, 0o755)
+	in.Exe = filepath.Join(dir, "hubdl.exe")
+	os.WriteFile(in.Exe, []byte("MZ"), 0o755)
+	if _, err := in.Ensure(); err != nil {
+		t.Fatal(err)
+	}
+	if m := readManifest(t, in); m.Path != in.Exe {
+		t.Fatalf("path %q, want %q", m.Path, in.Exe)
+	}
+	if changed, err := in.Ensure(); err != nil || changed {
+		t.Fatalf("second Ensure: %v, %v", changed, err)
 	}
 }

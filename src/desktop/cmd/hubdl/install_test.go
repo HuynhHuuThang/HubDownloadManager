@@ -17,6 +17,10 @@ import (
 type memRegistry map[string]string
 
 func (m memRegistry) Set(name, path string) error { m[name] = path; return nil }
+func (m memRegistry) Get(name string) (string, bool, error) {
+	v, ok := m[name]
+	return v, ok, nil
+}
 func (m memRegistry) Delete(name string) (bool, error) {
 	_, ok := m[name]
 	delete(m, name)
