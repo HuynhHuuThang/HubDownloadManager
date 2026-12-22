@@ -67,7 +67,7 @@ func (in Installer) Install(ids []string) (string, error) {
 		}
 	}
 	path := in.manifestPath()
-	if err := in.write(path, in.manifestFor(ids), true); err != nil {
+	if err := in.write(path, in.makeManifest(ids), true); err != nil {
 		return "", err
 	}
 	return path, nil
@@ -75,23 +75,32 @@ func (in Installer) Install(ids []string) (string, error) {
 
 // Ensure makes the registration right for Chrome: a manifest naming this hubdl.exe and allowing
 // MediaSnifferID, and the registry key pointing at it. It writes only what differs, and reports
-// whether it wrote anything. The ids already allowed in the manifest stay; anything in it that isn't
+// whether it wrote anything. The ids already allowed stay, in the manifest here and in the one the
+// registry key points at when that is another file; anything in it that isn't
 // a valid id is dropped, and a manifest that can't be read is replaced.
 func (in Installer) Ensure() (changed bool, err error) {
 	if err := checkExe(in.Exe); err != nil {
 		return false, err
 	}
 	path := in.manifestPath()
-	ids := in.allowedIDs()
-	if !slices.Contains(ids, MediaSnifferID) {
-		ids = append(ids, MediaSnifferID)
-	}
-	want := in.manifestFor(ids)
-	have, _ := os.ReadFile(path)
 	got, ok, err := in.Registry.Get(HostName)
 	if err != nil {
 		return false, fmt.Errorf("read %s: %w", in.Registry.Where(HostName), err)
 	}
+	ids := readAllowedIDs(path)
+	if ok && got != path {
+		// Chrome uses another manifest (hubdl install under HUBDL_DIR): its ids stay too.
+		for _, id := range readAllowedIDs(got) {
+			if !slices.Contains(ids, id) {
+				ids = append(ids, id)
+			}
+		}
+	}
+	if !slices.Contains(ids, MediaSnifferID) {
+		ids = append(ids, MediaSnifferID)
+	}
+	want := in.makeManifest(ids)
+	have, _ := os.ReadFile(path)
 	writeManifest, writeKey := !bytes.Equal(have, want), !ok || got != path
 	switch {
 	case writeManifest:
@@ -110,8 +119,8 @@ func (in Installer) Ensure() (changed bool, err error) {
 
 func (in Installer) manifestPath() string { return filepath.Join(in.Dir, HostName+".json") }
 
-// manifestFor is the manifest's bytes for these (valid) ids.
-func (in Installer) manifestFor(ids []string) []byte {
+// makeManifest is the manifest's bytes for these (valid) ids.
+func (in Installer) makeManifest(ids []string) []byte {
 	origins := make([]string, len(ids))
 	for i, id := range ids {
 		origins[i] = "chrome-extension://" + id + "/"
@@ -122,10 +131,10 @@ func (in Installer) manifestFor(ids []string) []byte {
 	return append(data, '\n')
 }
 
-// allowedIDs are the valid, distinct ids the manifest on disk allows, in order: none when it is
+// readAllowedIDs are the valid, distinct ids the manifest at path allows, in order: none when it is
 // missing or isn't JSON.
-func (in Installer) allowedIDs() []string {
-	data, err := os.ReadFile(in.manifestPath())
+func readAllowedIDs(path string) []string {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil
 	}
@@ -155,12 +164,13 @@ func (in Installer) write(path string, data []byte, withKey bool) error {
 		return nil
 	}
 	if err := in.Registry.Set(HostName, path); err != nil {
+		var restoreErr error
 		if readErr == nil {
-			writeFile(path, before)
-		} else {
-			os.Remove(path)
+			restoreErr = writeFile(path, before)
+		} else if rmErr := os.Remove(path); !errors.Is(rmErr, os.ErrNotExist) {
+			restoreErr = rmErr
 		}
-		return fmt.Errorf("write %s: %w", in.Registry.Where(HostName), err)
+		return errors.Join(fmt.Errorf("write %s: %w", in.Registry.Where(HostName), err), restoreErr)
 	}
 	return nil
 }

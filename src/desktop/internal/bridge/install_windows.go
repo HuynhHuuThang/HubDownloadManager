@@ -37,7 +37,8 @@ func (h hkcu) Get(name string) (string, bool, error) {
 	}
 	defer k.Close()
 	v, _, err := k.GetStringValue("")
-	if errors.Is(err, registry.ErrNotExist) {
+	// A default value that isn't a string is as good as none: Ensure writes a right one.
+	if errors.Is(err, registry.ErrNotExist) || errors.Is(err, registry.ErrUnexpectedType) {
 		return "", false, nil
 	}
 	if err != nil {

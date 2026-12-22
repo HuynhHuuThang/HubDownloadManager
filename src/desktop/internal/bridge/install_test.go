@@ -381,3 +381,51 @@ func TestEnsureOddFolder(t *testing.T) {
 		t.Fatalf("second Ensure: %v, %v", changed, err)
 	}
 }
+
+// A manifest somewhere else (hubdl install under HUBDL_DIR) can be the one Chrome uses: its ids stay.
+func TestEnsureKeepsTheIDsOfTheManifestChromeUses(t *testing.T) {
+	in, reg := setup(t)
+	other := in
+	other.Dir = t.TempDir()
+	if _, err := other.Install([]string{idB}); err != nil {
+		t.Fatal(err)
+	}
+	reg.keys[HostName] = manifestPath(other)
+
+	if changed, err := in.Ensure(); err != nil || !changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	got := strings.Join(readManifest(t, in).AllowedOrigins, " ")
+	if want := origin(idB) + " " + origin(MediaSnifferID); got != want {
+		t.Fatalf("origins %q, want %q", got, want)
+	}
+	if reg.keys[HostName] != manifestPath(in) {
+		t.Fatalf("key points at %q, want %q", reg.keys[HostName], manifestPath(in))
+	}
+}
+
+// A refused registry write leaves a working registration elsewhere as it was.
+func TestEnsureKeepsAWorkingRegistrationElsewhereWhenRefused(t *testing.T) {
+	in, reg := setup(t)
+	other := in
+	other.Dir = t.TempDir()
+	if _, err := other.Install([]string{idA}); err != nil {
+		t.Fatal(err)
+	}
+	reg.keys[HostName] = manifestPath(other)
+	before, _ := os.ReadFile(manifestPath(other))
+	reg.setErr = errors.New("access denied")
+
+	if changed, err := in.Ensure(); err == nil || changed {
+		t.Fatalf("Ensure: %v, %v", changed, err)
+	}
+	if reg.keys[HostName] != manifestPath(other) {
+		t.Fatalf("key points at %q, want %q", reg.keys[HostName], manifestPath(other))
+	}
+	if after, _ := os.ReadFile(manifestPath(other)); !bytes.Equal(before, after) {
+		t.Fatalf("the working manifest changed:\n%s\nnow\n%s", before, after)
+	}
+	if _, err := os.Stat(manifestPath(in)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the default manifest should be absent: %v", err)
+	}
+}
