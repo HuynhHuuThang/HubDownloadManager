@@ -6,7 +6,8 @@ import { test as nodeTest } from 'node:test';
 // A call that never settles must fail the run, not hang it.
 const test = (name, fn) => nodeTest(name, { timeout: 5000 }, fn);
 import assert from 'node:assert/strict';
-import { RelayClient } from '../lib/relay_client.js';
+import { readFileSync } from 'node:fs';
+import { RelayClient, NOT_REGISTERED } from '../lib/relay_client.js';
 
 // A fake Chrome: connectNative gives ports the test drives by hand.
 function fakeChrome() {
@@ -594,4 +595,11 @@ test('an old open-settings message is ignored', async () => {
   port.send({ type: 'open-settings' });
   await flush();
   assert.equal(port.posted.length, before, 'no answer');
+});
+
+test('an unregistered relay tells the user to open the app, never to run hubdl install', () => {
+  assert.equal(NOT_REGISTERED, "HubDownload isn't connected to Chrome yet: open the HubDownload app once");
+  for (const file of ['../pages/popup.js', '../background.js']) {
+    assert.ok(!readFileSync(new URL(file, import.meta.url), 'utf8').includes('hubdl install'), file);
+  }
 });

@@ -11,6 +11,7 @@
 import { Call, Clipboard } from "/wails/runtime.js";
 import { FIELDS, formFromSettings, changesFrom, fieldErrors, ffmpegText } from "./settings_form.js";
 import * as pagesForm from "./pages_form.js";
+import { chromeLinkText } from "./chrome_link.js";
 
 const ACTIVITY_EVERY_MS = 2000;
 const getElement = (id) => document.getElementById(id);
@@ -202,9 +203,7 @@ function pagesChanged() {
 function showOwnIds(ids) {
   pages.ownIds.replaceChildren();
   if (!ids?.length) {
-    const none = createElement("div", "field-error", "HubDownload isn't installed for Chrome yet: load the extension, then run ");
-    none.append(createElement("code", "", "hubdl install <the extension's ID>"), ".");
-    pages.ownIds.append(none);
+    pages.ownIds.append(createElement("div", "field-error", "HubDownload isn't registered with Chrome: see Chrome above."));
     return;
   }
   for (const id of ids) {
@@ -283,6 +282,30 @@ function showActivity(log) {
   }));
 }
 
+// --- Chrome ---
+
+const chromeSection = { line: getElement("chrome-link"), hint: getElement("chrome-hint"), shown: null };
+
+// showChrome says whether HubDownload is registered with Chrome and Chrome is connected. The page changes only when the words do.
+function showChrome(link) {
+  const { text, tone, hint } = chromeLinkText(link);
+  const key = JSON.stringify([text, tone, hint]);
+  if (key === chromeSection.shown) return;
+  chromeSection.shown = key;
+  chromeSection.line.textContent = text;
+  chromeSection.line.className = `chrome-link${tone ? ` ${tone}` : ""}`;
+  chromeSection.hint.textContent = hint;
+  chromeSection.hint.hidden = !hint;
+}
+
+async function refreshChrome() {
+  try {
+    showChrome(await call("ChromeLink"));
+  } catch {
+    // the status line already says when the engine is away
+  }
+}
+
 // The receiver adds lines as controllers talk to it: read them again every 2 s while the page is shown.
 async function refreshActivity() {
   if (!document.hidden) {
@@ -291,6 +314,7 @@ async function refreshActivity() {
     } catch {
       // the status line already says when the engine is away
     }
+    await refreshChrome(); // so the Chrome line follows Chrome connecting or leaving
   }
   setTimeout(refreshActivity, ACTIVITY_EVERY_MS);
 }
@@ -328,4 +352,5 @@ async function load() {
 pages.allowed.disabled = pages.wait.disabled = true;
 build();
 load();
+refreshChrome(); // on its own: the Chrome line mustn't wait for the activity list
 refreshActivity();

@@ -39,7 +39,7 @@ var commands = []command{
 	{name: "log", args: "[--json]", summary: "list the review log that log mode fills", run: withEngine(cli.Log)},
 	// Shown in help only: `log` itself hands `log export` on (run matches the first word).
 	{name: "log export", args: "[--with-credentials] [-o FILE]", summary: "write the review log (or the ids given) as a list", run: withEngine(cli.LogExport)},
-	{name: "install", args: "--extension-id <id>", summary: "register the Chrome relay (HKCU; run from a normal terminal)", run: withInstallEnv(install)},
+	{name: "install", args: "[--extension-id <id>]", summary: "register the Chrome relay (HKCU; run from a normal terminal)", run: withInstallEnv(install)},
 	{name: "uninstall", args: "", summary: "remove the Chrome relay registration", run: withInstallEnv(uninstall)},
 	{name: "native-host", args: "", summary: "relay started by Chrome; not for people", run: runNativeHost},
 	{name: "version", args: "", summary: "print the version", run: runVersion},

@@ -89,7 +89,7 @@ cd ..\..
 .\bin\hubdl.exe version
 ```
 
-This prints the version and git commit (for example, `hubdl 2.1.0 (355b5d2)`, with `, uncommitted changes` on a dirty tree). Keep both binaries side by side in `bin\`—Chrome registers this exact path in step 3 and launches `hubdownload.exe` next to `hubdl.exe`.
+This prints the version and git commit (for example, `hubdl 2.1.0 (355b5d2)`, with `, uncommitted changes` on a dirty tree). Keep both binaries side by side in `bin\`—the app registers the `hubdl.exe` next to it with Chrome in step 3, and Chrome launches `hubdownload.exe` from beside `hubdl.exe`.
 
 #### 2. Load the Chrome extension
 
@@ -99,22 +99,19 @@ This prints the version and git commit (for example, `hubdl 2.1.0 (355b5d2)`, wi
 
 Its extension ID is fixed by the `key` in its manifest and is always `ijfonjjlkcfegdmelbfncgbhnoicokkl`.
 
-#### 3. Register the native messaging relay
+#### 3. Open HubDownload once
 
-Open **PowerShell from the Windows Start menu**, navigate to the repository folder, and run:
-
-```powershell
-.\bin\hubdl.exe install --extension-id ijfonjjlkcfegdmelbfncgbhnoicokkl
-```
-
-This writes a manifest to `%LOCALAPPDATA%\HubDownload` and a single registry key under `HKEY_CURRENT_USER` (no administrator privileges required).
+Run the desktop app (double-click `bin\hubdownload.exe` in Explorer, or run `.\bin\hubdownload.exe`). Each time it starts it registers itself with Chrome, for the extension's fixed ID: it writes a manifest to `%LOCALAPPDATA%\HubDownload` and a single registry key under `HKEY_CURRENT_USER` (no administrator privileges required). Nothing to copy, no terminal command. Settings → **Chrome** says *Connected to Chrome* once it works, or why it couldn't register.
 
 > [!IMPORTANT]
-> **Use Start-menu PowerShell for step 3.** Running `hubdl install` inside a packaged (MSIX) app's embedded terminal writes to that app's virtualized registry copy, which Chrome cannot read—leaving the popup reporting *"HubDownload isn't installed for Chrome"*.
+> **Open the app from the Start menu or Explorer.** An app started from a packaged (MSIX) app's embedded terminal (or `hubdl install` run there) writes to that app's virtualized registry copy, which Chrome cannot read, and the popup keeps saying *"HubDownload isn't connected to Chrome yet"*. Settings → **Chrome** then shows *Ready*, with a hint to open the app another way.
 
-#### 4. Restart Chrome completely
+> [!NOTE]
+> If you'd rather not open the app first, `.\bin\hubdl.exe install` registers the same thing (see the tip below).
 
-Close **every** Chrome window, reopen Chrome, and open the HubDownload popup from the toolbar. It should show **Engine connected**: Chrome launched the relay, the relay started the desktop app in the tray, and the app started the engine.
+#### 4. Check the connection
+
+Open the HubDownload popup from the Chrome toolbar. It should show **Engine connected** within a minute: Chrome launched the relay, the relay started the desktop app in the tray, and the app started the engine. If it doesn't, close **every** Chrome window and open Chrome again.
 
 #### 5. Install `ffmpeg` *(optional, for HLS/DASH streams)*
 
@@ -126,9 +123,10 @@ Open a new terminal afterward so `ffmpeg` is on `PATH`. Verify detection in the 
 
 > [!TIP]
 > **Moving binaries, multiple Chrome profiles, or uninstalling**
-> - If you relocate `bin\hubdl.exe` or use a different extension ID, re-run step 3.
-> - For multiple Chrome profiles with distinct extension IDs, repeat the flag: `--extension-id <id1> --extension-id <id2>`.
-> - To remove Chrome's registration without deleting your downloads or settings: `.\bin\hubdl.exe uninstall`.
+> - After moving `bin\`, open the app again from its new place: it registers the `hubdl.exe` beside it.
+> - The app doesn't register when `HUBDL_DIR` is set (a test or a second data folder).
+> - **Fallback**, if the app can't register itself: from a Start-menu PowerShell, run `.\bin\hubdl.exe install`. For a copy of the extension with another ID, give the IDs: `.\bin\hubdl.exe install --extension-id <id1> --extension-id <id2>` registers exactly those, until the app's next start adds HubDownload's own ID back.
+> - To remove Chrome's registration without deleting your downloads or settings: `.\bin\hubdl.exe uninstall`. Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on.
 
 ---
 
@@ -208,7 +206,7 @@ hubdl log [--json]                     Inspect the review log populated by Log m
 hubdl log export [--with-credentials] [-o FILE] [id...]
                                        Export the review log (or selected IDs) as a list file
 hubdl serve [--port 0]                 Run the engine in the current terminal
-hubdl install --extension-id <id> · hubdl uninstall · hubdl version · hubdl help
+hubdl install [--extension-id <id>] · hubdl uninstall · hubdl version · hubdl help
 ```
 
 ### Common Examples

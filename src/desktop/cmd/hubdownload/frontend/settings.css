@@ -28,6 +28,11 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
 .fields .save { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
 .fields .save span { font-size: 13px; }
 
+.chrome-link { margin: 0; font-size: 13px; }
+.chrome-link.good { color: var(--ok); }
+.chrome-link.bad { color: var(--bad); }
+#chrome-hint { margin: 4px 0 0; font-size: 12px; }
+
 .own-id { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
 .own-id code { user-select: all; }
 

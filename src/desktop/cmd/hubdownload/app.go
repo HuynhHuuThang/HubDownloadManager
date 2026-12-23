@@ -17,6 +17,8 @@ import (
 // reaches the engine only through these methods.
 type App struct {
 	link *link
+	// chromeProblem is why registering with Chrome failed at this start; "" when it worked.
+	chromeProblem string
 	// savePath asks where to save a file, suggesting name, of a kind ("CSV report") and pattern
 	// ("*.csv"): the path, or "" when canceled. openPath asks for a file to open. Both are set
 	// once the window exists (dialogs over it).

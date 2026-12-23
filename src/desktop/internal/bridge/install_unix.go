@@ -14,6 +14,7 @@ type unsupported struct{}
 
 var errUnsupported = errors.New("hubdl install registers the relay in the Windows registry; on this system, put the manifest in Chrome's NativeMessagingHosts folder by hand")
 
-func (unsupported) Set(string, string) error    { return errUnsupported }
-func (unsupported) Delete(string) (bool, error) { return false, errUnsupported }
-func (unsupported) Where(name string) string    { return "NativeMessagingHosts/" + name + ".json" }
+func (unsupported) Set(string, string) error         { return errUnsupported }
+func (unsupported) Get(string) (string, bool, error) { return "", false, errUnsupported }
+func (unsupported) Delete(string) (bool, error)      { return false, errUnsupported }
+func (unsupported) Where(name string) string         { return "NativeMessagingHosts/" + name + ".json" }

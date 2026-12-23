@@ -64,7 +64,7 @@ controller moves on. HubDownload still never crawls: it only reads the tab the c
 | In | HubDownload's answer |
 |---|---|
 | `hello` | `{ok, v: 1, receiver: {name, version}}`; no common version → `unsupported_version` |
-| `go` | relay not connected (hubdl isn't installed, or the relay keeps failing) → `not_ready` *"HubDownload's relay isn't connected: …"*. A `runId/pageId` it already has → `{ok: true}` again, no second job. Otherwise store the job, reply `{ok: true}`, then start the work (15.3) |
+| `go` | relay not connected (hubdl isn't installed, or the relay keeps failing) → `not_ready` *"HubDownload's relay isn't connected: …"*, or, when Chrome has no relay registered, *"HubDownload isn't connected to Chrome yet: open the HubDownload app once"*. A `runId/pageId` it already has → `{ok: true}` again, no second job. Otherwise store the job, reply `{ok: true}`, then start the work (15.3) |
 | `status` | `working`; `done` + `outcome`, `message` (kept 10 minutes after `done`); or `unknown` |
 | `cancel` | forget the job, `{ok: true}`, also for a page it never saw. Work in flight stops before its next step; a batch already created is left alone (its page was already `done`) |
 | `progress`, `done`, anything else | `unknown_type` (those go the other way) |
@@ -115,7 +115,7 @@ work waits for it (15.3).
 > read in `pagesSettings` and uses it when the engine can't answer within 2 s, so hello, status and cancel are still
 > answered while the engine starts. Settings an extension 1.5.0 saved move to the engine once, while it has never
 > saved any (read when Chrome connects to the engine, and on every message). Each activity line goes to the engine without waiting (a line that can't be sent is lost); `pagesLog` is
-> removed. *HubDownload's extension ID* comes from the native host manifest (`hubdl install <id>`). The rules below
+> removed. *HubDownload's extension ID* comes from the native host manifest, which the desktop app registers itself for the Media Sniffer's fixed ID (`hubdl install` is the fallback; [`chrome_auto_registration.md`](../design/chrome_auto_registration.md)). The Controller's IDs (*Receiver ID*, *Allowed controllers*) are still pasted by hand. The rules below
 > are unchanged otherwise.
 
 A new section **Pagination Controller** on the extension's Settings page, saved in `chrome.storage.local`, working

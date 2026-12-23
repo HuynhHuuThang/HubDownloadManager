@@ -66,7 +66,8 @@ const msixNote = `Run this from a normal terminal, such as PowerShell from the S
 desktop is one) give the programs they start a private copy of the registry, which Chrome never
 reads: then install seems to work, but the extension can't find the relay.`
 
-// install is `hubdl install --extension-id <id>`.
+// install is `hubdl install [--extension-id <id>]`. Without the flag it allows the Media Sniffer's
+// fixed id; a flag that gives no id (an unset variable in a script) is a usage error, not a default.
 func install(e installEnv, args []string) int {
 	fs := flag.NewFlagSet("install", flag.ContinueOnError)
 	fs.SetOutput(e.stderr)
@@ -75,8 +76,13 @@ func install(e installEnv, args []string) int {
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
+	given := false
+	fs.Visit(func(*flag.Flag) { given = true })
+	if !given {
+		ids = idList{bridge.MediaSnifferID}
+	}
 	if fs.NArg() > 0 || len(ids) == 0 {
-		fmt.Fprintln(e.stderr, "usage: hubdl install --extension-id <id>")
+		fmt.Fprintln(e.stderr, "usage: hubdl install [--extension-id <id>]")
 		return 2
 	}
 	in := bridge.Installer{Dir: e.dir, Exe: e.exe, Registry: e.reg}
@@ -113,6 +119,8 @@ func uninstall(e installEnv, args []string) int {
 	}
 	if len(removed) == 0 {
 		fmt.Fprintln(e.stdout, "Nothing to remove: the relay isn't registered.")
+	} else {
+		fmt.Fprintln(e.stdout, "Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on.")
 	}
 	return 0
 }

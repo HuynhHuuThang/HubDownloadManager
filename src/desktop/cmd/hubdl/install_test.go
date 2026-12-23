@@ -17,6 +17,10 @@ import (
 type memRegistry map[string]string
 
 func (m memRegistry) Set(name, path string) error { m[name] = path; return nil }
+func (m memRegistry) Get(name string) (string, bool, error) {
+	v, ok := m[name]
+	return v, ok, nil
+}
 func (m memRegistry) Delete(name string) (bool, error) {
 	_, ok := m[name]
 	delete(m, name)
@@ -56,18 +60,46 @@ func TestInstallCommand(t *testing.T) {
 		}
 	}
 
+	const note = "Opening the HubDownload app registers it again, and so does Windows starting it at sign-in while Start with Windows is on."
 	out.Reset()
 	if code := uninstall(env, nil); code != 0 || !strings.Contains(out.String(), "Removed "+manifest) || len(reg) != 0 {
 		t.Fatalf("uninstall: exit %d, registry %v\n%s", code, reg, out)
+	}
+	if !strings.Contains(out.String(), note) {
+		t.Errorf("uninstall output lacks %q:\n%s", note, out)
 	}
 	out.Reset()
 	if code := uninstall(env, nil); code != 0 || !strings.Contains(out.String(), "Nothing to remove") {
 		t.Fatalf("second uninstall: exit %d\n%s", code, out)
 	}
+	if strings.Contains(out.String(), note) {
+		t.Errorf("uninstall that removed nothing still says %q:\n%s", note, out)
+	}
+}
+
+// Without --extension-id the relay is registered for the Media Sniffer's fixed id.
+func TestInstallCommandDefaultID(t *testing.T) {
+	env, reg, out, errOut := testInstallEnv(t)
+	if code := install(env, nil); code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	manifest := filepath.Join(env.dir, bridge.HostName+".json")
+	if reg[bridge.HostName] != manifest {
+		t.Fatalf("registry %v", reg)
+	}
+	var m bridge.Manifest
+	data, _ := os.ReadFile(manifest)
+	want := "chrome-extension://" + bridge.MediaSnifferID + "/"
+	if json.Unmarshal(data, &m) != nil || len(m.AllowedOrigins) != 1 || m.AllowedOrigins[0] != want {
+		t.Fatalf("manifest %s", data)
+	}
+	if !strings.Contains(out.String(), want) {
+		t.Errorf("output lacks %q:\n%s", want, out)
+	}
 }
 
 func TestInstallCommandLineErrors(t *testing.T) {
-	for _, args := range [][]string{nil, {"--extension-id"}, {testID}, {"--extension-id", testID, "extra"}, {"--browser", "edge"}} {
+	for _, args := range [][]string{{"--extension-id"}, {"--extension-id", ""}, {"--extension-id", " , "}, {testID}, {"--extension-id", testID, "extra"}, {"--browser", "edge"}} {
 		env, reg, _, _ := testInstallEnv(t)
 		if code := install(env, args); code != 2 || len(reg) != 0 {
 			t.Errorf("install %q: exit %d, registry %v; want 2 and nothing written", args, code, reg)

@@ -74,7 +74,7 @@ func TestPagesAreServed(t *testing.T) {
 	for _, want := range []string{"/app.js", "/sidebar.js", "/feed.js", "/dom.js", "/status.js", "/downloads.js", "/downloads_view.js", "/columns.js",
 		"/table_row.js", "/details.js", "/menu.js", "/lib/downloads.js", "/lib/review.js", "/downloads.css", "/icon.png",
 		"/review.html", "/review.js", "/review.css", "/review_rows.js", "/lib/dialog.js", "/lib/list_parser.js",
-		"/settings.html", "/settings.js", "/settings.css", "/settings_form.js", "/pages_form.js"} {
+		"/settings.html", "/settings.js", "/settings.css", "/settings_form.js", "/pages_form.js", "/chrome_link.js"} {
 		if !seen[want] {
 			t.Errorf("%s was never loaded: the test's crawl is broken", want)
 		}
