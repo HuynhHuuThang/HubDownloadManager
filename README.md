@@ -139,10 +139,24 @@ Test the entire pipeline locally with the built-in members-only demo site:
    python tests\demo_site\server.py
    ```
 2. **Play the video:** Open <http://127.0.0.1:8765/> in Chrome and play the video for a second. The extension badge updates to **`1`** (or **`REC`** when log mode is active).
-3. **Queue the download:** Open the extension popup and click **Download** next to `demo.mp4` (*Added to HubDownload*).
+3. **Queue the download:** Move the mouse over the video and click the **Download** button at its top right corner, or open the extension popup and click **Download** next to `demo.mp4` (*Added to HubDownload*).
 4. **Watch it finish:** Click **All downloads** (top right of the popup) to open the desktop app. The video downloads using the site's login cookie and `Referer`, saves to `%USERPROFILE%\Downloads\HubDownload\Video` *(category sorting can be toggled in Settings)*, and triggers a Windows notification when finished.
 
 Once that works, try **Scan page**, **Log mode** → **Review log**, and the demo streams page at <http://127.0.0.1:8765/stream/>.
+
+---
+
+## Download Button on Players
+
+The extension puts a **Download** button on the video and audio players of any web page, frames included. It shows for 5 seconds when a player first comes on screen, then whenever the mouse is over it.
+
+- **One click downloads the video that player is showing**, at the highest quality. For streams, HubDownload compares the length of each playlist the page loaded with the player's; if more than one could be it, the button asks **Which one?** instead of guessing.
+- **Retry ⚠** means it was refused: the ⚠ opens the full reason, such as *DRM-protected stream: not downloadable*. If HubDownload isn't running, a click starts it.
+- **✕** hides one button until the page is reloaded. **Show download button on players** in the popup turns them all off, in every open tab at once.
+- No button on very small videos, muted looping background clips, live streams, or in fullscreen.
+- **Copy report** in the popup says why a player has no button and what came of each click. It holds no cookies, tokens, or page titles, and is only ever copied to your clipboard.
+
+To draw the button, the extension runs a script on every `http(s)` page. It needs no permission beyond those the extension already had. The script only looks for players, and after a click reads the playlists they loaded.
 
 ---
 

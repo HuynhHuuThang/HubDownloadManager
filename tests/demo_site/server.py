@@ -31,6 +31,10 @@ For the review page (T21):
   * /many/, /many/more/  links to 60 media files (videos, audio, playlists) for Scan page to log, some signed with
                an Expires that is fresh, within the hour, or past. Nothing is fetched: the links lead nowhere.
 
+For the on-page download button (docs/spec/on_page_button.md), in players.py:
+  * /players/  one page per case: a file, an audio bar, background clips, streams, two players, an advert first…
+               Each says what the button should do there.
+
 For the Pagination Controller (src/extensions/pagination_controller/, spec docs/spec/controller.md):
   * /pages/, /pages/page/2/ … /pages/page/12/  a listing in 12 pages with a WordPress-style pager and
                <link rel="next/prev">; /pages/page/13/ and beyond are 404. Every /pages/ request is printed, to
@@ -57,6 +61,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
+
+import players
 
 HERE = Path(__file__).resolve().parent
 VIDEO = HERE / "demo.mp4"
@@ -97,6 +103,7 @@ it has the cookie but no Referer, so the server answers 403.</p>
 For log mode: <a href="/preload/">a video that hasn't loaded</a> and <a href="/auth/">a file fetched with a token</a> (and <a href="/auth/other/">another</a>).</p>
 <p>Streams: <a href="/hls/">HLS</a>, <a href="/dash/">DASH</a>, <a href="/aes/">AES-128 HLS</a>, and two HubDownload must refuse:
 <a href="/live/">live</a> and <a href="/drm/">DRM</a>.</p>
+<p>For the on-page button: <a href="/players/">the player pages</a>.</p>
 </body></html>""".encode("utf-8")
 
 NOMEDIA_PAGE = b"""<!doctype html>
@@ -401,6 +408,8 @@ class DemoSite(BaseHTTPRequestHandler):
                 self.serve_bytes("video/mp4", page_media(name))
             else:
                 self.send_error(404)
+        elif path.startswith("/players/"):
+            self.serve_players(path)
         elif path == "/preload/":
             self.serve_bytes("text/html; charset=utf-8", PRELOAD_PAGE)
         elif path == "/auth/":
@@ -427,6 +436,22 @@ class DemoSite(BaseHTTPRequestHandler):
             self.serve_bytes("video/mp2t", bytes(188 * 100))
         else:
             self.send_error(404)
+
+    def serve_players(self, path):
+        answer = players.answer_for(path)
+        if answer is None:
+            self.send_error(404)
+            return
+        status, content_type, body, headers = answer
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        if content_type.startswith("text/html"):  # the pages log in, like the members-only page
+            self.send_header("Set-Cookie", f"{COOKIE}; HttpOnly; Path=/; SameSite=Lax")
+        for name, value in headers.items():
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
 
     def serve_check(self):
         if CHECK_COOKIE not in self.headers.get("Cookie", ""):
@@ -524,6 +549,9 @@ def main():
     if not (STREAMS / "hls" / "master.m3u8").exists():
         import make_streams
         make_streams.make()
+    elif not (STREAMS / "players" / "advert" / "master.m3u8").exists():  # a streams/ folder from before they were added
+        import make_streams
+        make_streams.add_player_streams()
     print(f"demo.mp4: {VIDEO.stat().st_size / 1024 / 1024:.1f} MB")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), DemoSite)
     print(f"Open http://127.0.0.1:{PORT}/   (Ctrl+C to stop)")

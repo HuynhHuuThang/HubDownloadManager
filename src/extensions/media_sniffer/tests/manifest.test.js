@@ -21,6 +21,22 @@ test('the permissions match the spec exactly', () => {
   assert.equal(manifest.optional_host_permissions, undefined);
 });
 
+// Spec contract 16: the on-page button's script, on every page and frame, srcdoc frames too. Nothing else runs in pages.
+test('one content script runs in every web page and frame', () => {
+  const manifest = JSON.parse(read('../manifest.json'));
+  assert.deepEqual(manifest.content_scripts, [{
+    matches: ['http://*/*', 'https://*/*'],
+    js: ['content/page_button.js'],
+    run_at: 'document_idle',
+    all_frames: true,
+    match_origin_as_fallback: true,
+  }]);
+  assert.equal(manifest.web_accessible_resources, undefined, 'a page can\'t load anything of the extension');
+  const script = read('../content/page_button.js');
+  assert.doesNotMatch(script, /^\s*(import|export)\s/m, 'Chrome loads it as a classic script');
+  assert.doesNotMatch(script, /innerHTML|insertAdjacentHTML|document\.write/, 'page text is only ever text');
+});
+
 test('the service worker is an ES module', () => {
   const manifest = JSON.parse(read('../manifest.json'));
   assert.deepEqual(manifest.background, { service_worker: 'background.js', type: 'module' });

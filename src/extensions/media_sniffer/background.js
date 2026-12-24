@@ -13,7 +13,11 @@ import { LogSender, logState, OUTBOX, V1_LOG, DROPPED } from './lib/log_sender.j
 import { scanFrame, scannedItems } from './lib/scan.js';
 import { PagesReceiver, readSettings, SETTINGS as PAGES_SETTINGS, OLD_LOG as OLD_PAGES_LOG, SETTLE_DEFAULT_S } from './lib/pages_receiver.js';
 import { isOurs } from './lib/protocol.js';
+import { ButtonRequests } from './lib/button_requests.js';
+import { BatchWatch } from './lib/batch_watch.js';
 import { listItem } from './lib/download.js';
+import { addEvents, describeAddress, shortenText } from './lib/history.js';
+import { makeReport } from './lib/problem_report.js';
 
 // --- Storage -----------------------------------------------------------------
 // Chrome stops an idle service worker after ~30 s, which wipes every variable.
@@ -53,12 +57,21 @@ function setBadge(tabId, count) {
 function remember(tabId, item) {
   updateSession(`tab:${tabId}`, (tab = emptyTab()) => addToTab(tab, item)).then(({ next, changed }) => {
     if (changed && next) setBadge(tabId, next.items.length);
+    // A blob: player may get its button now: its document asks again (contract 16.6). One without our script doesn't hear it.
+    if (changed && item.kind === 'playlist') {
+      for (const documentId of item.documents ?? []) chrome.tabs.sendMessage(tabId, { type: 'button-media' }, { documentId }).catch(() => {});
+    }
   });
 }
 
 function forgetTab(tabId) {
   updateSession(`tab:${tabId}`, () => undefined);
   setBadge(tabId, 0);
+}
+
+// recordEvents adds to a tab's history (contract 16.8), which only the popup's Copy report reads.
+function recordEvents(tabId, events) {
+  updateSession(`history:${tabId}`, (history) => addEvents(history, events));
 }
 
 // --- Log mode (T19, T35) -----------------------------------------------------------
@@ -196,7 +209,10 @@ const pendingHeaders = new Map();
 chrome.webRequest.onSendHeaders.addListener(
   (details) => {
     if (details.tabId < 0) return; // not from a tab (e.g. this extension's own requests)
-    if (details.type === 'main_frame') forgetTab(details.tabId); // the tab opened a new page
+    if (details.type === 'main_frame') { // the tab opened a new page
+      forgetTab(details.tabId);
+      updateSession(`history:${details.tabId}`, (history) => history && addEvents(history, [{ at: Date.now(), event: 'page' }]));
+    }
     pendingHeaders.set(details.requestId, withoutCookies(details.requestHeaders));
   },
   { urls: ['<all_urls>'] },
@@ -221,6 +237,7 @@ chrome.webRequest.onHeadersReceived.addListener(
       contentType,
       size: totalSize(details.responseHeaders),
       requestHeaders,
+      documents: details.documentId ? [details.documentId] : [], // which page or frame asked (contract 16.7)
       capturedAt: new Date().toISOString(),
       ...found,
     };
@@ -240,6 +257,7 @@ chrome.webRequest.onErrorOccurred.addListener(
 
 chrome.tabs.onRemoved.addListener((tabId) => {
   forgetTab(tabId);
+  updateSession(`history:${tabId}`, () => undefined);
   resolver.removed(tabId);
 });
 
@@ -273,6 +291,14 @@ chrome.runtime.onConnect.addListener((port) => {
   port.onDisconnect.addListener(() => pages.delete(port));
 });
 
+// batchWatch follows the batches of the on-page button for jobs that fail at once (contract 16.4).
+const batchWatch = new BatchWatch({
+  jobsOf: async (batchId) => {
+    const reply = await relay.api('GET', `/jobs?batch=${encodeURIComponent(batchId)}`);
+    return Array.isArray(reply.body) ? reply.body : [];
+  },
+});
+
 const relay = new RelayClient({
   connect: () => chrome.runtime.connectNative(HOST_NAME),
   lastError: () => chrome.runtime.lastError?.message,
@@ -283,12 +309,16 @@ const relay = new RelayClient({
       toPages('reload');
       // The engine is there: settings 1.5.0 kept here move to it now, so the app's Settings page shows them at once.
       pagesSettings().catch(() => {});
+      batchWatch.recheck(); // an engine that a click started may have failed the job already
     }
     engineUp = up;
     logSender.online(up);
     toPages('status', status);
   },
-  onEvent: (name, data) => toPages(name, data), // job, batch, browser and overflow events, for open pages
+  onEvent: (name, data) => { // job, batch, browser and overflow events
+    toPages(name, data);
+    batchWatch.event(name, data);
+  },
   // The engine asks for a download's cookies when it needs them (spec contract 2): answered live, never kept.
   onCookieRequest: (url) => cookiesFor(url, (query) => chrome.cookies.getAll(query)),
   // ... and to find the media of a page link, in a tab of the user's own Chrome (contract 8).
@@ -324,13 +354,35 @@ async function collectPage(tabId) {
 // submitBatch is POST /batches. When the engine isn't running, the relay starts the app (v2 Decided 7); the first
 // call can fail on an engine that just went away, so it is tried once more, as Start HubDownload does. A failed
 // call never reached the engine, so trying again can't make a second batch.
-async function submitBatch(body) {
+async function submitBatch(body, onRetry = () => {}) {
   for (let attempt = 1; ; attempt++) {
     try {
       return await relay.api('POST', '/batches', body);
     } catch (err) {
       if (attempt === 2 || err.code !== 'engine_unavailable') throw err;
+      onRetry();
     }
+  }
+}
+
+// submitClick is submitBatch for the on-page button (contract 16.4). It calls onStarting, once, when HubDownload isn't
+// running: known before, learned from a first call that failed, or supposed when the engine isn't there after a second.
+const SLOW_START_MS = 1000;
+async function submitClick(body, onStarting) {
+  let told = false;
+  const tellStarting = () => {
+    if (!told) onStarting();
+    told = true;
+  };
+  if (relay.status.relay === 'down') relay.retryNow(); // as opening the popup does: don't wait for the next try
+  if (relay.status.relay === 'connected' && !engineUp) tellStarting();
+  const timer = setTimeout(() => { if (!engineUp) tellStarting(); }, SLOW_START_MS);
+  try {
+    return await submitBatch(body, tellStarting);
+  } catch (err) {
+    throw relay.status.notInstalled ? new Error(NOT_REGISTERED) : err;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -432,17 +484,56 @@ async function download(tabId, url) {
   if (!item) return { ok: false, message: 'That item is gone: reload the page and try again.' };
   if (item.kind !== 'media' && item.kind !== 'playlist') return { ok: false, message: 'Only files and playlists can be downloaded.' };
   const page = await chrome.tabs.get(tabId).catch(() => null);
-  try {
-    return addResult(await relay.api('POST', '/batches', oneItemBatch(item, page)));
-  } catch (err) {
-    return { ok: false, message: err.message };
-  }
+  const result = await relay.api('POST', '/batches', oneItemBatch(item, page)).then(addResult, (err) => ({ ok: false, message: err.message }));
+  recordEvents(tabId, [{ at: Date.now(), event: 'popup', ok: result.ok, message: shortenText(result.message), batch: result.batchId, ...describeAddress(url) }]);
+  return result;
+}
+
+// problemReport is the text of the popup's Copy report (contract 16.8).
+async function problemReport(tabId) {
+  await queue; // what just happened is written through the storage queue
+  const [tabKey, historyKey] = [`tab:${tabId}`, `history:${tabId}`];
+  const stored = await chrome.storage.session.get([tabKey, historyKey]);
+  const page = await chrome.tabs.get(tabId).catch(() => null);
+  const { onPageButton } = await chrome.storage.local.get('onPageButton');
+  const text = makeReport({
+    history: stored[historyKey], captured: stored[tabKey], page: page?.url, relay: relay.status, switchedOn: onPageButton !== false,
+    version: manifest.version, browser: globalThis.navigator?.userAgent, now: Date.now(),
+  });
+  return { ok: true, text };
 }
 
 // Only this extension's own pages may ask: not a web page, and not a script injected into one (T19's scan).
 const ownPage = (sender) => sender?.id === chrome.runtime.id && String(sender.url).startsWith(chrome.runtime.getURL(''));
 
+// The on-page button's messages (contract 16.6) come from this extension's content script, in a tab's page or frame.
+// They are the only ones it may send.
+const ownContentScript = (sender) => sender?.id === chrome.runtime.id && Boolean(sender.tab && sender.documentId) && !ownPage(sender);
+
+const buttonRequests = new ButtonRequests({
+  itemsOf: async (tabId) => {
+    await queue; // what was just captured is written through the storage queue
+    const key = `tab:${tabId}`;
+    return (await chrome.storage.session.get(key))[key]?.items ?? [];
+  },
+  tabOf: (tabId) => chrome.tabs.get(tabId).catch(() => null),
+  submit: submitClick,
+  watch: batchWatch,
+  // The page may be gone by now: then nobody needs the message.
+  tell: (sender, message) => { chrome.tabs.sendMessage(sender.tab.id, message, { documentId: sender.documentId }).catch(() => {}); },
+  isResolveTab: (tabId) => resolver.has(tabId),
+  record: recordEvents,
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (String(msg?.type).startsWith('button-')) {
+    if (!ownContentScript(sender)) return;
+    buttonRequests.handle(msg, sender).then(sendResponse, (err) => {
+      recordEvents(sender.tab.id, [{ at: Date.now(), event: 'error', frame: sender.documentId, message: shortenText(err.message) }]);
+      sendResponse({ state: 'refused', message: err.message });
+    });
+    return true;
+  }
   if (!ownPage(sender)) return;
   if (msg?.type === 'relay-retry') relay.retryNow();
   if (msg?.type === 'log-mode') {
@@ -457,6 +548,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === 'start-app') return answer(startHubDownload());
   if (msg?.type === 'relay-status') return answer(Promise.resolve({ ok: true, status: relay.status }));
   if (msg?.type === 'log-state') return answer(popupLog());
+  if (msg?.type === 'problem-report') return answer(problemReport(msg.tabId));
   if (msg?.type === 'scan') {
     scan(msg.tabId).catch(err => ({ ok: false, message: err.message })).then(sendResponse);
     return true;

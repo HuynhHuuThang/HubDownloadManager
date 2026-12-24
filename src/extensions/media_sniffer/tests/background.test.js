@@ -26,6 +26,7 @@ const tabCalls = [];
 let nextTab = 60;
 const ports = [];
 const cookieQueries = [];
+const toPages = []; // what the worker told the content scripts
 const toControllers = []; // what the worker sent other extensions (the Pagination Controller)
 // The engine's Pagination Controller settings and activity (GET/PUT /pages/settings, POST /pages/activity): the fake
 // relay port answers those calls itself, as the engine would, unless enginePages.down says it can't be reached.
@@ -103,6 +104,10 @@ const chrome = {
       if (tabId === 7) return { id: 7, url: 'https://a.example/watch', title: 'Watch A' };
       return { id: tabId, url: `https://tab${tabId}.example/page`, title: `Page ${tabId}` };
     },
+    async sendMessage(tabId, message, to) {
+      toPages.push([tabId, message.type, to.documentId]);
+      throw new Error('Could not establish connection. Receiving end does not exist.');
+    },
     async query() { return [{ id: 7 }, { id: 8 }, { id: 9 }]; },
   },
   cookies: {
@@ -150,14 +155,14 @@ function message(msg, sender = popup) {
 let nextRequest = 1;
 
 // One request from a tab (7 unless said), as Chrome reports it.
-function request(url, { tabId = 7, type = 'media', status = 200, contentType = 'video/mp4', length = '1000', headers, extra = [] } = {}) {
+function request(url, { tabId = 7, type = 'media', status = 200, contentType = 'video/mp4', length = '1000', headers, extra = [], documentId = 'DOC-7' } = {}) {
   const requestId = String(nextRequest++);
   chrome.webRequest.onSendHeaders.fire({
     requestId, tabId, type, url,
     requestHeaders: headers ?? [{ name: 'Referer', value: 'https://a.example/watch' }, { name: 'Cookie', value: 'session=secret' }],
   });
   chrome.webRequest.onHeadersReceived.fire({
-    requestId, tabId, url, statusCode: status,
+    requestId, tabId, url, statusCode: status, documentId,
     responseHeaders: [{ name: 'Content-Type', value: contentType }, { name: 'Content-Length', value: length }, ...extra],
   });
 }
@@ -215,6 +220,19 @@ test('requests become the tab\'s list, without cookies', async () => {
   assert.deepEqual(badges.filter(b => b.tabId === 7).at(-1), { tabId: 7, text: '2' });
 });
 
+// Contract 16.7.
+test('a captured item keeps the documents that asked for it', async () => {
+  request('https://a.example/m.m3u8', { contentType: 'application/vnd.apple.mpegurl', documentId: 'DOC-FRAME' });
+  request('https://a.example/old-chrome.mp4', { documentId: null });
+  await settle();
+  const documents = Object.fromEntries(session['tab:7'].items.map(i => [i.url, i.documents]));
+  assert.deepEqual(documents, {
+    'https://a.example/a.mp4': ['DOC-7'],
+    'https://a.example/m.m3u8': ['DOC-7', 'DOC-FRAME'],
+    'https://a.example/old-chrome.mp4': [],
+  });
+});
+
 test('a new page or a closed tab forgets the list', async () => {
   request('https://a.example/next', { type: 'main_frame', contentType: 'text/html' });
   await settle();
@@ -255,6 +273,7 @@ test('Download sends the captured item to the engine as a one-item batch', async
   assert.deepEqual(item.headers, { Referer: 'https://a.example/watch' });
   assert.equal(call.body.list.includesCredentials, false);
   assert.doesNotMatch(JSON.stringify(call.body), /secret/, 'no cookie in the batch');
+  assert.doesNotMatch(JSON.stringify(call.body), /documents|DOC-/, 'nor the documents it came from (contract 16.7)');
 
   port.onMessage.fire({ id: call.id, type: 'reply', status: 201, contentType: 'application/json',
     body: { batchId: 'b1', jobIds: ['j1'], warnings: [] } });
@@ -381,6 +400,7 @@ test("log mode on: REC on every tab, and files from 3 tabs reach the engine's lo
   ]);
   assert.equal(engineLog[3].hasAuthorization, true);
   assert.doesNotMatch(JSON.stringify(engineLog), /secret|TOKEN/, 'no cookie or Authorization value goes to the engine');
+  assert.doesNotMatch(JSON.stringify(engineLog), /documents|DOC-/, 'nor the documents an item came from (contract 16.7)');
   assert.deepEqual(session.logAuth, { 'https://api.example/four.mp4': 'Bearer TOKEN' }, 'Authorization in memory only');
   assert.equal(badges.filter(b => b.tabId === 8).at(-1).text, 'REC', 'REC, not the count');
   request('https://a.example/next-page', { type: 'main_frame', contentType: 'text/html' }); // tab 7 moves on
@@ -794,6 +814,112 @@ test('a restarted worker resumes a page it left collecting', async () => {
   assert.ok(!port.posted.some(m => m.type === 'api' && m.path === '/batches' && m.method === 'POST' && m.body.name.endsWith(' p4')));
 });
 
+// --- The on-page button (contract 16) ---------------------------------------------------------------
+
+const contentScript = { id: chrome.runtime.id, url: 'https://tab9.example/page', origin: 'https://tab9.example', documentId: 'DOC-9', tab: { id: 9 } };
+const onPagePlayer = (address) => ({
+  tag: 'video', address, sources: [], length: 60, width: 640, height: 360, loop: false, muted: false, controls: true, failed: false, srcObject: false,
+});
+
+test("only our content script's messages are answered, and it may send no others", async () => {
+  const ask = { type: 'button-players', players: [onPagePlayer('https://tab9.example/a.mp4')] };
+  assert.deepEqual(await message(ask, contentScript), { buttons: [true] });
+  assert.equal(await message(ask, { ...contentScript, id: 'another-extension' }), undefined);
+  assert.equal(await message(ask, { ...contentScript, documentId: undefined }), undefined);
+  assert.equal(await message(ask, { ...contentScript, tab: undefined }), undefined);
+  assert.equal(await message(ask, popup), undefined, 'not the popup either');
+  for (const type of ['download', 'log-mode', 'scan', 'ui-show', 'start-app', 'relay-status']) {
+    assert.equal(await message({ type, tabId: 9, url: 'https://tab9.example/a.mp4', on: true }, contentScript), undefined, type);
+  }
+});
+
+test("a click on the button sends the captured item through the relay, once", async () => {
+  const port = ports.at(-1);
+  request('https://tab9.example/a.mp4', { tabId: 9, documentId: 'DOC-9', headers: [{ name: 'Referer', value: 'https://tab9.example/page' }] });
+  await settle();
+  const before = port.posted.length;
+  const answer = message({ type: 'button-click', player: onPagePlayer('https://tab9.example/a.mp4') }, contentScript);
+  await settle();
+  const calls = port.posted.slice(before).filter(m => m.type === 'api' && m.path === '/batches');
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].body.list.items.map(i => [i.url, i.page, i.title, i.headers.Referer]),
+    [['https://tab9.example/a.mp4', 'https://tab9.example/page', 'Page 9', 'https://tab9.example/page']]);
+  port.onMessage.fire({ id: calls[0].id, type: 'reply', status: 201, contentType: 'application/json', body: { batchId: 'b9', jobIds: ['j9'], warnings: [] } });
+  assert.deepEqual(await answer, { state: 'added', message: 'Added to HubDownload' });
+});
+
+test('a document is told once when it loads a playlist, so a blob: player can get its button', async () => {
+  const load = (url, documentId, contentType = 'application/vnd.apple.mpegurl') => request(url, { tabId: 9, documentId, contentType });
+  await settle();
+  toPages.length = 0;
+  load('https://tab9.example/live/index.m3u8', 'DOC-9');
+  load('https://tab9.example/live/index.m3u8', 'DOC-10');
+  load('https://tab9.example/other.mp4', 'DOC-9', 'video/mp4');
+  await settle();
+  // The restarted workers of the tests above listen too, so a message may be there more than once.
+  assert.deepEqual([...new Set(toPages.splice(0).map(String))], ['9,button-media,DOC-9', '9,button-media,DOC-10']);
+  load('https://tab9.example/live/index.m3u8', 'DOC-9'); // a live player asks again and again
+  await settle();
+  assert.deepEqual(toPages, []);
+  const blob = { ...onPagePlayer('blob:https://tab9.example/1'), id: 1 };
+  assert.deepEqual(await message({ type: 'button-players', players: [blob] }, contentScript), { buttons: [true] });
+  assert.deepEqual(await message({ type: 'button-click', player: blob }, contentScript), { state: 'read', urls: ['https://tab9.example/live/index.m3u8'] });
+});
+
+test("Copy report tells the tab's history and media, keeps no secret, and goes with the tab (16.8)", async () => {
+  const sender = { ...contentScript, url: 'https://tab8.example/private/page?key=SECRET', documentId: 'DOC-8', tab: { id: 8 } };
+  request('https://tab8.example/k-SECRET/b.mp4?sig=SECRET', { tabId: 8, documentId: 'DOC-8', headers: [{ name: 'Authorization', value: 'Bearer SECRET' }] });
+  await settle();
+  const address = 'https://tab8.example/k-SECRET/b.mp4?sig=SECRET';
+  await message({ type: 'button-players', players: [{ ...onPagePlayer(address), id: 1 }] }, sender);
+  await message({ type: 'button-players', players: [{ ...onPagePlayer(address), id: 1, width: 90, height: 160 }] }, sender);
+  const { ok, text } = await message({ type: 'problem-report', tabId: 8 });
+  assert.equal(ok, true);
+  assert.match(text, /A1 video {2}BUTTON: it plays a file\..* = media \d/);
+  assert.match(text, /A1 video {2}NO BUTTON: too small.* 90 x 160 px/);
+  assert.doesNotMatch(text + JSON.stringify(session['history:8']), /SECRET|private|Page 8/);
+  assert.equal(await message({ type: 'problem-report', tabId: 8 }, sender), undefined, 'not for a page');
+
+  chrome.webRequest.onSendHeaders.fire({ tabId: 8, type: 'main_frame', requestId: 'reload', requestHeaders: [] });
+  await settle();
+  assert.deepEqual(session['history:8'].events.map(e => e.event), ['player', 'player', 'page'], 'a reload keeps it');
+  chrome.tabs.onRemoved.fire(8);
+  await settle();
+  assert.equal('history:8' in session, false);
+  chrome.webRequest.onSendHeaders.fire({ tabId: 8, type: 'main_frame', requestId: 'other', requestHeaders: [] });
+  await settle();
+  assert.equal('history:8' in session, false, 'a tab without players has none');
+});
+
+test('a click while HubDownload is not running says so, tries once more, and hears of a failure after it', async () => {
+  const port = ports.at(-1);
+  const address = 'https://tab9.example/late.mp4';
+  port.onMessage.fire({ type: 'engine', connected: false, message: 'stopped' });
+  await settle();
+  toPages.length = 0;
+  const told = () => toPages.filter(entry => String(entry).includes('button-')).map(String);
+  const before = port.posted.length;
+  const posts = () => port.posted.slice(before).filter(m => m.type === 'api' && m.path === '/batches');
+  const answer = message({ type: 'button-click', click: 3, player: { ...onPagePlayer(address), id: 1 } }, contentScript);
+  await settle();
+  assert.equal(posts().length, 1);
+  assert.deepEqual(told(), ['9,button-status,DOC-9']);
+  port.onMessage.fire({ id: posts()[0].id, type: 'error', error: { code: 'engine_unavailable', message: 'the engine stopped answering' } });
+  await settle();
+  assert.equal(posts().length, 2, 'once more');
+  assert.equal(told().length, 1, 'said once');
+  port.onMessage.fire({ id: posts()[1].id, type: 'reply', status: 201, contentType: 'application/json', body: { batchId: 'b10', jobIds: ['j10'], warnings: [] } });
+  assert.deepEqual(await answer, { state: 'added', message: 'Added to HubDownload' });
+
+  // The job failed before the engine's events reached us again: the worker asks for the batch's jobs.
+  port.onMessage.fire({ type: 'engine', connected: true });
+  await settle();
+  const asked = port.posted.findLast(m => m.path === '/jobs?batch=b10');
+  port.onMessage.fire({ id: asked.id, type: 'reply', status: 200, contentType: 'application/json', body: [{ id: 'j10', batchId: 'b10', state: 'failed', error: 'no' }] });
+  await settle();
+  assert.deepEqual(told(), ['9,button-status,DOC-9', '9,button-failed,DOC-9']);
+});
+
 // This leaves the relay notInstalled: a test added after it must reset that.
 test("a go while Chrome has no relay registered is refused with the text that says to open the app", async () => {
   const port = ports.at(-1);
@@ -803,4 +929,13 @@ test("a go while Chrome has no relay registered is refused with the text that sa
   await settle();
   assert.equal(session.relay.notInstalled, true);
   assert.deepEqual(await external(pageGo('p31', 4141, 3)), refuse('not_ready', NOT_REGISTERED));
+
+  const clicked = message({ type: 'button-click', click: 4, player: { ...onPagePlayer('https://tab9.example/a.mp4'), id: 1 } }, contentScript);
+  await settle();
+  const retryPort = ports.at(-1);
+  assert.notEqual(retryPort, port, 'clicking retries the relay at once');
+  chrome.runtime.lastError = { message: 'Specified native messaging host not found.' };
+  retryPort.onDisconnect.fire(retryPort);
+  chrome.runtime.lastError = undefined;
+  assert.deepEqual(await clicked, { state: 'refused', message: NOT_REGISTERED });
 });

@@ -4,6 +4,7 @@ package bridge
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"strings"
 	"sync"
@@ -114,6 +115,40 @@ func TestProvideRetries(t *testing.T) {
 	defer mu.Unlock()
 	if len(starts) != 3 || !starts[0] || starts[1] || starts[2] {
 		t.Fatalf("Connect(start) calls %v, want [true false false]", starts)
+	}
+}
+
+// While the app isn't running, relay.log says so once, not every 2 s: 85 % of it was that one line. It says when the
+// engine is back, and a different error is news.
+func TestRepeatedPollErrorIsLoggedOnce(t *testing.T) {
+	ask := `{"requests":[{"id":"c1","kind":"cookies","url":"https://x/"}]}`
+	eng := &fakeEngine{poll: polls(ask, ask)}
+	var mu sync.Mutex
+	n := 0
+	c := newChrome(t, &Relay{Version: "test", Retry: time.Millisecond}, func(bool) (Engine, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		n++
+		switch {
+		case n <= 5:
+			return nil, errors.New("the engine isn't running")
+		case n == 6:
+			return nil, errors.New("the engine refused")
+		}
+		return eng, nil
+	})
+	c.send(map[string]any{"id": 1, "type": "provide"})
+	c.nextOf("cookie-request")
+	c.nextOf("cookie-request") // the first poll is over, and logged
+	c.in.Close()
+	<-c.done
+	c.done <- nil // for the cleanup
+	text := c.log.String()
+	if got := strings.Count(text, "isn't running"); got != 1 {
+		t.Errorf("the same error is logged %d times, want 1:\n%s", got, text)
+	}
+	if !strings.Contains(text, "the engine refused") || !strings.Contains(text, `"cookie poll works again" failures=6`) {
+		t.Errorf("want the other error, and that it works again after 6 failures:\n%s", text)
 	}
 }
 

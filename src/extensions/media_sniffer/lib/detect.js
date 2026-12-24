@@ -73,12 +73,14 @@ export function emptyTab() {
   return { items: [], streams: [], segments: 0 };
 }
 
+// addToTab is the tab with what one request showed.
+// An item's `documents` are the ids of the pages and frames that asked for it (spec contract 16.7), so the on-page
+// button can tell a player's own playlists from another frame's.
 export function addToTab(tab, item) {
   switch (item.kind) {
     case 'media':
     case 'playlist':
-      if (tab.items.some(i => i.url === item.url)) return tab; // the same file again (a Range request)
-      return { ...tab, items: [...tab.items, item] };
+      return addItem(tab, item);
     case 'stream':
       if (tab.streams.includes(item.url)) return tab;
       return { ...tab, streams: [...tab.streams, item.url] };
@@ -87,6 +89,17 @@ export function addToTab(tab, item) {
     default:
       return tab;
   }
+}
+
+// addItem lists an item once per URL. Asked for again (a Range request, say) the first one stays; a document that
+// hadn't asked for it yet joins its documents.
+function addItem(tab, item) {
+  const known = tab.items.find(i => i.url === item.url);
+  if (!known) return { ...tab, items: [...tab.items, item] };
+  const documents = known.documents ?? [];
+  const added = (item.documents ?? []).filter(id => !documents.includes(id));
+  if (added.length === 0) return tab;
+  return { ...tab, items: tab.items.map(i => (i === known ? { ...i, documents: [...documents, ...added] } : i)) };
 }
 
 // streamCount is how many "stream (blob:/MSE): not downloadable" the tab has. None when it showed a

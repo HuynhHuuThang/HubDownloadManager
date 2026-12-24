@@ -122,6 +122,27 @@ test('addToTab leaves the tab alone when nothing changes', () => {
   assert.deepEqual(tab, before, 'the old tab is never changed');
 });
 
+// Contract 16.7: the on-page button offers a player only what its own document asked for.
+test('an item remembers every document that asked for it', () => {
+  const from = (document, url = 'https://a.example/m.m3u8') => ({ ...item(url), documents: document ? [document] : [] });
+  const first = addToTab(emptyTab(), from('D1'));
+  assert.deepEqual(first.items[0].documents, ['D1']);
+  assert.equal(addToTab(first, from('D1')), first, 'the same document again changes nothing');
+
+  const second = addToTab(first, { ...from('D2'), size: 5 });
+  assert.equal(second.items.length, 1, 'still one item');
+  assert.deepEqual(second.items[0], { ...first.items[0], documents: ['D1', 'D2'] }, 'only the document is added');
+  assert.deepEqual(first.items[0].documents, ['D1'], 'the old tab is never changed');
+});
+
+test('an item without a document (Scan page) changes no document, and gets one when a document asks for it', () => {
+  const scanned = addToTab(emptyTab(), item('https://a.example/a.mp4'));
+  assert.equal(addToTab(scanned, item('https://a.example/a.mp4')), scanned);
+  const asked = addToTab(scanned, { ...item('https://a.example/a.mp4'), documents: ['D1'] });
+  assert.deepEqual(asked.items[0].documents, ['D1']);
+  assert.equal(addToTab(asked, item('https://a.example/a.mp4')), asked, 'a later scan forgets nothing');
+});
+
 test('segments of a listed playlist are not a stream', () => {
   let tab = addToTab(emptyTab(), item('https://a.example/m.mpd', 'application/dash+xml'));
   tab = addToTab(tab, item('https://a.example/c1.m4s', 'video/iso.segment'));

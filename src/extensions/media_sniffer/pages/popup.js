@@ -10,6 +10,7 @@ import { NOT_REGISTERED } from '../lib/relay_client.js';
 const listEl = document.getElementById('list');
 const engineEl = document.getElementById('engine');
 const recEl = document.getElementById('rec');
+const onPageEl = document.getElementById('onPage');
 const logSummaryEl = document.getElementById('logSummary');
 const scanButton = document.getElementById('scan');
 const scanResultEl = document.getElementById('scanResult');
@@ -213,7 +214,8 @@ function scanText(answer) {
 async function render() {
   const key = `tab:${tabId}`;
   const { [key]: tab, relay } = await chrome.storage.session.get([key, 'relay']);
-  const { logOn } = await chrome.storage.local.get('logOn');
+  const { logOn, onPageButton } = await chrome.storage.local.get(['logOn', 'onPageButton']);
+  onPageEl.checked = onPageButton !== false; // nothing stored yet means on
   renderEngine(relay);
   renderLog(logOn, logInfo);
   renderTab(tab);
@@ -221,6 +223,10 @@ async function render() {
 
 recEl.addEventListener('change', () => {
   chrome.runtime.sendMessage({ type: 'log-mode', on: recEl.checked }).catch(() => render());
+});
+
+onPageEl.addEventListener('change', () => {
+  chrome.storage.local.set({ onPageButton: onPageEl.checked }).catch(() => render());
 });
 
 scanButton.addEventListener('click', async () => {
@@ -239,8 +245,32 @@ scanButton.addEventListener('click', async () => {
   scanButton.disabled = false;
 });
 
-// background.js writes into storage; redraw whenever it changes.
+// Copy report (contract 16.8): the text goes to the clipboard and is shown, so it can be read before it is shared.
+const reportButton = document.getElementById('copyReport');
+const reportNoteEl = document.getElementById('reportNote');
+const reportTextEl = document.getElementById('reportText');
+
+async function copyReport() {
+  const answer = await chrome.runtime.sendMessage({ type: 'problem-report', tabId }).catch(err => ({ ok: false, message: err.message }));
+  if (!answer?.ok) {
+    reportNoteEl.textContent = `No report: ${answer?.message || 'no answer from the extension'}`;
+    return;
+  }
+  reportTextEl.value = answer.text;
+  reportTextEl.hidden = false;
+  try {
+    await navigator.clipboard.writeText(answer.text);
+    reportNoteEl.textContent = 'Copied. Read it before you share it: it names the sites this tab visited.';
+  } catch {
+    reportTextEl.select();
+    reportNoteEl.textContent = "Chrome didn't let it be copied: press Ctrl+C. Read it before you share it.";
+  }
+}
+reportButton.addEventListener('click', copyReport);
+
+// background.js writes into storage; redraw whenever it changes. A tab's history isn't drawn.
 chrome.storage.onChanged.addListener((changes, area) => {
+  if (Object.keys(changes).every(key => key.startsWith('history:'))) return;
   if (area === 'session' || area === 'local') render();
   if (['logOn', 'logOutbox', 'log', 'logDropped', 'logAuth', 'relay'].some(k => k in changes)) refreshLog();
 });

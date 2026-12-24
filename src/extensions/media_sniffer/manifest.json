@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "HubDownload Media Sniffer",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsPa1ecluHeEg5Q/Sc3rTynK2ilr7b04YbxEew1JT0iNk/ox6kssOLEyoaeYRoAHYMihZUvaLwsxBoY41N0ZsTGLhlVXFz4PnZpd2h/PSgC25G0SqfzvjY7zUKTzpBGVxD5DDtpfPamchMC49WnhF9aIN2YM9gyZIVQW8aQliFptgQ9jMBtJKZaZy1bC3mHEPTIQVv/DIP41o30BbMCpoYr819JqlzHBzGqpCxQvXDlE8WNQjixAovJmm4ljBgrtCmf7YPZK46TLqD/iWyPQjnPHfHPVm1cxtAdxjuNeGzr/VQEY3DrodgfTkkJjVrZ7UoOcy7LY3XUYypovPaqLcxQIDAQAB",
   "description": "Detects media on the pages you visit and hands it to the HubDownload engine on this computer.",
   "icons": {
@@ -16,6 +16,15 @@
     "service_worker": "background.js",
     "type": "module"
   },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/page_button.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
   "action": {
     "default_title": "HubDownload",
     "default_icon": {

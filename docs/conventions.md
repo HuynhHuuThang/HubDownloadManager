@@ -25,7 +25,8 @@ HubDownloadManager/
 │   ├── branching_strategy.md   branching workflow, branch naming, and Git maintenance rules
 │   ├── api.md                  the engine's HTTP API
 │   ├── spec/ design/           what to build and how
-│   └── manual/                 step-by-step manual checks
+│   ├── manual/                 step-by-step manual checks
+│   └── issues/                 investigations: what was reported, how the cause was found, the fix
 ├── README.md  LICENSE  AGENTS.md  CLAUDE.md  GEMINI.md
 └── bin/                        build output, not committed
 ```
@@ -42,6 +43,7 @@ HubDownloadManager/
 <extension>/
 ├── manifest.json     with a fixed "key" (see §5)
 ├── background.js     the service worker: wires Chrome's events to lib/
+├── content/          scripts Chrome runs in web pages; they only report and draw, the rules are in lib/
 ├── pages/            UI pages: <name>.html, <name>.js, <name>.css side by side
 ├── lib/              logic with no chrome.* calls, so node --test can check it
 └── tests/            <module>.test.js; helpers/ for shared fakes; fixtures/ for sample data

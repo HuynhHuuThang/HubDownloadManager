@@ -20,6 +20,8 @@ import (
 // and a resolve's status, never the cookies or a URL's path and query.
 func (r *Relay) provide(ctx context.Context, w *Writer) {
 	start := true
+	// An engine that isn't running fails the same way every Retry, for hours: each error is logged once, and the end of it.
+	lastError, failures := "", 0
 	for ctx.Err() == nil {
 		eng, err := r.engine(start)
 		start = false
@@ -30,12 +32,18 @@ func (r *Relay) provide(ctx context.Context, w *Writer) {
 			return
 		}
 		if err != nil {
-			r.Log.Warn("cookie poll", "error", err)
+			if failures++; err.Error() != lastError {
+				r.Log.Warn("cookie poll", "error", err)
+				lastError = err.Error()
+			}
 			select {
 			case <-ctx.Done():
 				return
 			case <-time.After(r.Retry):
 			}
+		} else if failures > 0 {
+			r.Log.Info("cookie poll works again", "failures", failures)
+			lastError, failures = "", 0
 		}
 	}
 }

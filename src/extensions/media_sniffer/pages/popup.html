@@ -40,6 +40,9 @@
     #recapture { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px 8px; margin-bottom: 8px; }
     #recapture .hint { color: var(--muted); font-size: 12px; margin: 4px 0; }
     #recapture .item:first-of-type { border-top: 0; }
+    .report { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+    .report button { flex: none; }
+    #reportText { box-sizing: border-box; width: 100%; height: 180px; margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); color: var(--fg); font: 11px/1.4 Consolas, monospace; white-space: pre; resize: vertical; }
   </style>
 </head>
 <body>
@@ -57,8 +60,13 @@
     <button id="scan">Scan page</button>
   </div>
   <div id="scanResult" class="result"></div>
+  <!-- The on-page button's switch (contract 16.5): stored as onPageButton, which every page's script follows at once. -->
+  <div class="bar"><label><input type="checkbox" id="onPage"> Show download button on players</label></div>
   <div id="recapture" hidden></div>
   <div id="list"><p class="empty">Nothing detected yet. Play a video, then reopen this popup.</p></div>
+  <!-- What the on-page button did on this tab, and why, as text to paste (contract 16.8). -->
+  <div class="report"><button type="button" id="copyReport">Copy report</button><span id="reportNote" class="meta">Something not working? It says what the button did on this tab, and why.</span></div>
+  <textarea id="reportText" readonly hidden aria-label="The problem report"></textarea>
   <!-- MV3 forbids inline scripts, so the logic lives in its own file. -->
   <script type="module" src="popup.js"></script>
 </body>
